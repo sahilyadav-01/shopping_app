@@ -154,7 +154,7 @@ class _HomeViewState extends State<HomeView> {
                           crossAxisCount: crossAxisCount,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          childAspectRatio: 0.72,
+                          childAspectRatio: 0.62,
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {

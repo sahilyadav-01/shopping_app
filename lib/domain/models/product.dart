@@ -12,6 +12,7 @@ class Product {
     required this.reviewCount,
     required this.icon,
     required this.accentColor,
+    required this.imageAsset,
     this.originalPrice,
     this.variants = const <String>[],
     this.isFeatured = false,
@@ -27,6 +28,7 @@ class Product {
   final int reviewCount;
   final IconData icon;
   final Color accentColor;
+  final String imageAsset;
   final List<String> variants;
   final bool isFeatured;
 

@@ -23,7 +23,10 @@ void main() {
     expect(find.text('Studio Wireless Headphones'), findsOneWidget);
 
     // Quick-add first product to cart.
-    await tester.tap(find.byKey(const Key('quick_add_p1')));
+    final quickAddBtn = find.byKey(const Key('quick_add_p1'));
+    await tester.ensureVisible(quickAddBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(quickAddBtn);
     await tester.pump();
 
     // Navigate to Cart tab and wait for the quick-add SnackBar to dismiss.

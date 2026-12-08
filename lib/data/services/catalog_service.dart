@@ -20,6 +20,7 @@ class CatalogService {
         reviewCount: 412,
         icon: Icons.headphones_rounded,
         accentColor: Color(0xFF3949AB),
+        imageAsset: 'assets/images/products/headphones.jpg',
         variants: <String>['Matte Black', 'Silver', 'Midnight Blue'],
         isFeatured: true,
       ),
@@ -35,6 +36,7 @@ class CatalogService {
         reviewCount: 289,
         icon: Icons.directions_run_rounded,
         accentColor: Color(0xFFE65100),
+        imageAsset: 'assets/images/products/sneakers.jpg',
         variants: <String>['US 8', 'US 9', 'US 10', 'US 11'],
         isFeatured: true,
       ),
@@ -49,6 +51,7 @@ class CatalogService {
         reviewCount: 176,
         icon: Icons.watch_rounded,
         accentColor: Color(0xFF00695C),
+        imageAsset: 'assets/images/products/watch.jpg',
         variants: <String>['40mm Tan', '40mm Black', '42mm Slate'],
       ),
       Product(
@@ -63,6 +66,7 @@ class CatalogService {
         reviewCount: 134,
         icon: Icons.checkroom_rounded,
         accentColor: Color(0xFF6A1B9A),
+        imageAsset: 'assets/images/products/sweater.jpg',
         variants: <String>['S', 'M', 'L', 'XL'],
       ),
       Product(
@@ -76,6 +80,7 @@ class CatalogService {
         reviewCount: 98,
         icon: Icons.coffee_maker_rounded,
         accentColor: Color(0xFF4E342E),
+        imageAsset: 'assets/images/products/pourover.jpg',
         variants: <String>['Sandstone', 'Charcoal'],
       ),
       Product(
@@ -90,6 +95,7 @@ class CatalogService {
         reviewCount: 215,
         icon: Icons.light_rounded,
         accentColor: Color(0xFF0277BD),
+        imageAsset: 'assets/images/products/desklamp.jpg',
         variants: <String>['Aluminum', 'Space Gray'],
       ),
       Product(
@@ -103,6 +109,7 @@ class CatalogService {
         reviewCount: 162,
         icon: Icons.luggage_rounded,
         accentColor: Color(0xFF2E7D32),
+        imageAsset: 'assets/images/products/duffel.jpg',
         variants: <String>['Olive', 'Navy', 'Sand'],
       ),
       Product(
@@ -116,6 +123,7 @@ class CatalogService {
         reviewCount: 340,
         icon: Icons.keyboard_rounded,
         accentColor: Color(0xFF283593),
+        imageAsset: 'assets/images/products/keyboard.jpg',
         variants: <String>['Tactile Brown', 'Linear Red'],
       ),
     ];
