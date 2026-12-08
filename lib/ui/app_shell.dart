@@ -51,8 +51,10 @@ class _AppShellState extends State<AppShell> {
           final cartCount = widget.cartViewModel.totalItemCount;
           return NavigationBar(
             selectedIndex: _currentIndex,
-            onDestinationSelected: (index) =>
-                setState(() => _currentIndex = index),
+            onDestinationSelected: (index) {
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              setState(() => _currentIndex = index);
+            },
             destinations: <NavigationDestination>[
               const NavigationDestination(
                 icon: Icon(Icons.storefront_outlined),

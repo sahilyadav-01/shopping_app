@@ -26,8 +26,9 @@ void main() {
     await tester.tap(find.byKey(const Key('quick_add_p1')));
     await tester.pump();
 
-    // Navigate to Cart tab.
+    // Navigate to Cart tab and wait for the quick-add SnackBar to dismiss.
     await tester.tap(find.text('Cart'));
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     expect(find.text('Your Cart'), findsOneWidget);
