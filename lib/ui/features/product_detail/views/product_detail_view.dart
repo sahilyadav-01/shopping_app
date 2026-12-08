@@ -5,18 +5,20 @@ import '../../../core/widgets/product_visual.dart';
 import '../../cart/view_models/cart_view_model.dart';
 import '../../home/view_models/home_view_model.dart';
 
-/// Product detail screen with variant selection, quantity picker, and add-to-cart.
+/// Amazon/Flipkart-style product detail page with offers, highlights, and Buy Now.
 class ProductDetailView extends StatefulWidget {
   const ProductDetailView({
     super.key,
     required this.product,
     required this.homeViewModel,
     required this.cartViewModel,
+    this.onBuyNow,
   });
 
   final Product product;
   final HomeViewModel homeViewModel;
   final CartViewModel cartViewModel;
+  final VoidCallback? onBuyNow;
 
   @override
   State<ProductDetailView> createState() => _ProductDetailViewState();
@@ -52,6 +54,16 @@ class _ProductDetailViewState extends State<ProductDetailView> {
       );
   }
 
+  void _buyNow() {
+    widget.cartViewModel.addToCart(
+      widget.product,
+      quantity: _quantity,
+      variant: _selectedVariant,
+    );
+    Navigator.of(context).pop();
+    widget.onBuyNow?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -59,7 +71,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(product.category),
+        title: Text(product.brand),
         actions: <Widget>[
           ListenableBuilder(
             listenable: widget.homeViewModel,
@@ -82,81 +94,159 @@ class _ProductDetailViewState extends State<ProductDetailView> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          SizedBox(
-            height: 240,
-            child: ProductVisual(
-              product: product,
-              iconSize: 84,
-              borderRadius: 20,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Stack(
             children: <Widget>[
-              Expanded(
-                child: Text(
-                  product.name,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              SizedBox(
+                height: 270,
+                child: ProductVisual(
+                  product: product,
+                  iconSize: 84,
+                  borderRadius: 20,
                 ),
               ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text(
-                    '\$${product.price.toStringAsFixed(2)}',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.primary,
+              if (product.hasDiscount)
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.error,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                  ),
-                  if (product.hasDiscount)
-                    Text(
-                      '\$${product.originalPrice!.toStringAsFixed(2)}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        decoration: TextDecoration.lineThrough,
-                        color: theme.colorScheme.onSurfaceVariant,
+                    child: Text(
+                      '${product.discountPercent}% OFF',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
                       ),
                     ),
-                ],
-              ),
+                  ),
+                ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           Row(
             children: <Widget>[
-              Icon(Icons.star_rounded, size: 18, color: Colors.amber[700]),
-              const SizedBox(width: 4),
               Text(
-                '${product.rating.toStringAsFixed(1)} (${product.reviewCount} reviews)',
-                style: theme.textTheme.bodyMedium,
+                product.brand.toUpperCase(),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF16A34A),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      product.rating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(width: 3),
+                    const Icon(Icons.star_rounded,
+                        size: 13, color: Colors.white),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${product.reviewCount} ratings',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Description',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
           ),
           const SizedBox(height: 6),
           Text(
-            product.description,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              height: 1.5,
+            product.name,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
           ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Text(
+                '\$${product.price.toStringAsFixed(2)}',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              if (product.hasDiscount) ...<Widget>[
+                const SizedBox(width: 10),
+                Text(
+                  '\$${product.originalPrice!.toStringAsFixed(2)}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    decoration: TextDecoration.lineThrough,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Save \$${product.savings.toStringAsFixed(2)}',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: const Color(0xFF16A34A),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Delivery & Offers Card
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                children: <Widget>[
+                  _InfoRow(
+                    icon: Icons.local_shipping_outlined,
+                    iconColor: const Color(0xFF16A34A),
+                    text: product.deliveryEstimate,
+                  ),
+                  const Divider(height: 18),
+                  const _InfoRow(
+                    icon: Icons.local_offer_outlined,
+                    iconColor: Color(0xFFE65100),
+                    text: 'Use code SAVE10 for 10% off or WELCOME20 (\$100+)',
+                  ),
+                  const Divider(height: 18),
+                  const _InfoRow(
+                    icon: Icons.autorenew_rounded,
+                    iconColor: Color(0xFF1E3A8A),
+                    text: '7-Day Replacement & Cash on Delivery available',
+                  ),
+                ],
+              ),
+            ),
+          ),
+
           if (product.variants.isNotEmpty) ...<Widget>[
             const SizedBox(height: 20),
             Text(
               'Select Option',
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 10),
@@ -178,7 +268,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               Text(
                 'Quantity',
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Spacer(),
@@ -203,21 +293,123 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               ),
             ],
           ),
+
+          if (product.highlights.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 20),
+            Text(
+              'Highlights',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ...product.highlights.map(
+              (point) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        point,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 16),
+          Text(
+            'Product Description',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            product.description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
-            key: const Key('detail_add_to_cart_btn'),
-            onPressed: _addToCart,
-            icon: const Icon(Icons.shopping_bag_rounded),
-            label: Text(
-              'Add to Cart • \$${(product.price * _quantity).toStringAsFixed(2)}',
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              top: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('detail_add_to_cart_btn'),
+                  onPressed: _addToCart,
+                  icon: const Icon(Icons.add_shopping_cart_rounded),
+                  label: const Text('Add to Cart'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  key: const Key('detail_buy_now_btn'),
+                  onPressed: _buyNow,
+                  icon: const Icon(Icons.flash_on_rounded),
+                  label: Text(
+                    'Buy Now • \$${(product.price * _quantity).toStringAsFixed(0)}',
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.iconColor,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 20, color: iconColor),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ),
+      ],
     );
   }
 }
