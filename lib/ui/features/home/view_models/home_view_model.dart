@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../../data/repositories/product_repository.dart';
-import '../../../../domain/models/product.dart';
+import '../../../data/repositories/product_repository.dart';
+import '../../../domain/models/product.dart';
 
-/// ViewModel managing catalog filtering, search, and favorite products.
+/// ViewModel managing catalog filtering, sorting, delivery location, and favorites.
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel({required ProductRepository productRepository})
       : _productRepository = productRepository {
@@ -22,6 +22,12 @@ class HomeViewModel extends ChangeNotifier {
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
 
+  ProductSortOption _sortOption = ProductSortOption.relevance;
+  ProductSortOption get sortOption => _sortOption;
+
+  String _deliveryLocation = 'Bengaluru 560001';
+  String get deliveryLocation => _deliveryLocation;
+
   List<Product> _products = <Product>[];
   List<Product> get products => _products;
 
@@ -36,6 +42,11 @@ class HomeViewModel extends ChangeNotifier {
   List<Product> get featuredProducts => _productRepository
       .getProducts()
       .where((p) => p.isFeatured)
+      .toList();
+
+  List<Product> get dealProducts => _productRepository
+      .getProducts()
+      .where((p) => p.hasDiscount)
       .toList();
 
   bool isFavorite(String productId) => _favoriteIds.contains(productId);
@@ -54,6 +65,19 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void selectSortOption(ProductSortOption option) {
+    if (_sortOption == option) return;
+    _sortOption = option;
+    _applyFilters();
+    notifyListeners();
+  }
+
+  void updateDeliveryLocation(String location) {
+    if (location.trim().isEmpty) return;
+    _deliveryLocation = location.trim();
+    notifyListeners();
+  }
+
   void toggleFavorite(String productId) {
     if (_favoriteIds.contains(productId)) {
       _favoriteIds.remove(productId);
@@ -67,6 +91,7 @@ class HomeViewModel extends ChangeNotifier {
     _products = _productRepository.filterProducts(
       category: _selectedCategory,
       query: _searchQuery,
+      sort: _sortOption,
     );
   }
 }

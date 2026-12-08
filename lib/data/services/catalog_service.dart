@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/product.dart';
 
-/// Stateless service providing the product catalog data.
+/// Stateless service providing the marketplace product catalog.
 class CatalogService {
   const CatalogService();
 
@@ -11,6 +11,7 @@ class CatalogService {
       Product(
         id: 'p1',
         name: 'Studio Wireless Headphones',
+        brand: 'SoundCore Pro',
         description:
             'Active noise cancellation, 40-hour battery life, and spatial audio with memory foam ear cushions for all-day listening.',
         price: 179.99,
@@ -22,11 +23,19 @@ class CatalogService {
         accentColor: Color(0xFF3949AB),
         imageAsset: 'assets/images/products/headphones.jpg',
         variants: <String>['Matte Black', 'Silver', 'Midnight Blue'],
+        highlights: <String>[
+          'Hybrid Active Noise Cancellation (-42 dB)',
+          'Up to 40 hours playback + USB-C fast charge',
+          'Bluetooth 5.4 with dual-device multipoint',
+        ],
         isFeatured: true,
+        isExpressDelivery: true,
+        deliveryEstimate: 'Free delivery by Tomorrow',
       ),
       Product(
         id: 'p2',
         name: 'AeroRunner Knit Sneakers',
+        brand: 'StrideLab',
         description:
             'Breathable engineered mesh upper paired with a dual-density responsive foam midsole built for daily miles.',
         price: 118.00,
@@ -38,11 +47,19 @@ class CatalogService {
         accentColor: Color(0xFFE65100),
         imageAsset: 'assets/images/products/sneakers.jpg',
         variants: <String>['US 8', 'US 9', 'US 10', 'US 11'],
+        highlights: <String>[
+          'Featherweight engineered knit upper',
+          'High-rebound dual-density EVA midsole',
+          'High-traction carbon rubber outsole',
+        ],
         isFeatured: true,
+        isExpressDelivery: true,
+        deliveryEstimate: 'Free delivery by Tomorrow',
       ),
       Product(
         id: 'p3',
         name: 'Chrono Minimalist Watch',
+        brand: 'NordTime',
         description:
             'Brushed stainless steel case, sapphire crystal glass, and vegetable-tanned Italian leather strap. Water resistant to 50m.',
         price: 149.50,
@@ -53,10 +70,18 @@ class CatalogService {
         accentColor: Color(0xFF00695C),
         imageAsset: 'assets/images/products/watch.jpg',
         variants: <String>['40mm Tan', '40mm Black', '42mm Slate'],
+        highlights: <String>[
+          '316L brushed stainless steel case',
+          'Scratch-resistant sapphire crystal glass',
+          '5 ATM (50m) water resistance',
+        ],
+        isExpressDelivery: true,
+        deliveryEstimate: 'Free delivery in 2 days',
       ),
       Product(
         id: 'p4',
         name: 'Merino Wool Crewneck',
+        brand: 'Loom & Co.',
         description:
             'Fine-gauge 100% Australian merino wool sweater. Naturally thermoregulating, soft against the skin, and machine washable.',
         price: 89.00,
@@ -68,10 +93,18 @@ class CatalogService {
         accentColor: Color(0xFF6A1B9A),
         imageAsset: 'assets/images/products/sweater.jpg',
         variants: <String>['S', 'M', 'L', 'XL'],
+        highlights: <String>[
+          '100% extra-fine Australian merino wool',
+          'Breathable, odor-resistant knit',
+          'Ribbed collar, cuffs, and hem',
+        ],
+        isExpressDelivery: false,
+        deliveryEstimate: 'Delivery in 2–3 days',
       ),
       Product(
         id: 'p5',
         name: 'Nordic Ceramic Pour-Over Set',
+        brand: 'Kanso Home',
         description:
             'Hand-glazed stoneware dripper and matching carafe designed for even extraction and rich, clean filter coffee.',
         price: 54.00,
@@ -82,10 +115,18 @@ class CatalogService {
         accentColor: Color(0xFF4E342E),
         imageAsset: 'assets/images/products/pourover.jpg',
         variants: <String>['Sandstone', 'Charcoal'],
+        highlights: <String>[
+          '600ml heat-retaining stoneware carafe',
+          'Compatible with standard #02 paper filters',
+          'Dishwasher & microwave safe glaze',
+        ],
+        isExpressDelivery: false,
+        deliveryEstimate: 'Delivery in 3 days',
       ),
       Product(
         id: 'p6',
         name: 'Smart Desk Lamp Pro',
+        brand: 'LumenArc',
         description:
             'Stepless dimming and color temperature control (2700K–6500K) with an integrated Qi2 wireless charging pad in the base.',
         price: 74.99,
@@ -97,10 +138,19 @@ class CatalogService {
         accentColor: Color(0xFF0277BD),
         imageAsset: 'assets/images/products/desklamp.jpg',
         variants: <String>['Aluminum', 'Space Gray'],
+        highlights: <String>[
+          '15W Qi2 magnetic wireless charging base',
+          'Flicker-free CRI 95+ eye-care LED',
+          'Touch slider for brightness & warmth',
+        ],
+        isFeatured: true,
+        isExpressDelivery: true,
+        deliveryEstimate: 'Free delivery by Tomorrow',
       ),
       Product(
         id: 'p7',
         name: 'Canvas Weekender Duffel',
+        brand: 'TrailCraft',
         description:
             'Heavyweight waxed canvas with full-grain leather handles, padded 16-inch laptop sleeve, and cabin-approved dimensions.',
         price: 135.00,
@@ -111,13 +161,22 @@ class CatalogService {
         accentColor: Color(0xFF2E7D32),
         imageAsset: 'assets/images/products/duffel.jpg',
         variants: <String>['Olive', 'Navy', 'Sand'],
+        highlights: <String>[
+          'Water-resistant 18oz waxed cotton canvas',
+          'Padded 16" laptop compartment',
+          'Detachable padded shoulder strap',
+        ],
+        isExpressDelivery: true,
+        deliveryEstimate: 'Free delivery in 2 days',
       ),
       Product(
         id: 'p8',
         name: 'Mechanical Tactile Keyboard',
+        brand: 'KeyForge',
         description:
             'Hot-swappable 75% aluminum mechanical keyboard with PBT keycaps, gasket mount, and tri-mode Bluetooth/USB-C connectivity.',
         price: 159.00,
+        originalPrice: 189.00,
         category: 'Electronics',
         rating: 4.9,
         reviewCount: 340,
@@ -125,6 +184,14 @@ class CatalogService {
         accentColor: Color(0xFF283593),
         imageAsset: 'assets/images/products/keyboard.jpg',
         variants: <String>['Tactile Brown', 'Linear Red'],
+        highlights: <String>[
+          'CNC machined aluminum 75% chassis',
+          'Hot-swappable 5-pin PCB + PBT keycaps',
+          'Tri-mode: 2.4GHz, Bluetooth 5.1, USB-C',
+        ],
+        isFeatured: true,
+        isExpressDelivery: true,
+        deliveryEstimate: 'Free delivery by Tomorrow',
       ),
     ];
   }

@@ -2,7 +2,7 @@ import '../../domain/models/cart_item.dart';
 import '../../domain/models/order.dart';
 import '../../domain/models/product.dart';
 
-/// Repository managing shopping cart items and placed order history.
+/// Repository managing shopping cart items, promo coupons, and order history.
 class CartRepository {
   static const double freeShippingThreshold = 150.0;
   static const double standardShippingFee = 9.99;
@@ -10,15 +10,40 @@ class CartRepository {
   final List<CartItem> _items = <CartItem>[];
   final List<Order> _orders = <Order>[];
   int _orderSequence = 1001;
+  String? _appliedCoupon;
 
   List<CartItem> get items => List<CartItem>.unmodifiable(_items);
   List<Order> get orders => List<Order>.unmodifiable(_orders);
+  String? get appliedCoupon => _appliedCoupon;
 
   int get totalItemCount =>
       _items.fold<int>(0, (sum, item) => sum + item.quantity);
 
   double get subtotal =>
       _items.fold<double>(0.0, (sum, item) => sum + item.totalPrice);
+
+  double get totalMrp => _items.fold<double>(
+        0.0,
+        (sum, item) =>
+            sum + (item.product.originalPrice ?? item.product.price) * item.quantity,
+      );
+
+  double get productSavings => (totalMrp - subtotal).clamp(0.0, double.infinity);
+
+  double get couponDiscount {
+    if (_items.isEmpty || _appliedCoupon == null) return 0.0;
+    switch (_appliedCoupon) {
+      case 'SAVE10':
+        return subtotal * 0.10;
+      case 'WELCOME20':
+        return subtotal >= 100.0 ? 20.0 : 0.0;
+      default:
+        return 0.0;
+    }
+  }
+
+  double get discountedSubtotal =>
+      (subtotal - couponDiscount).clamp(0.0, double.infinity);
 
   double get shippingFee {
     if (_items.isEmpty || subtotal >= freeShippingThreshold) {
@@ -27,11 +52,27 @@ class CartRepository {
     return standardShippingFee;
   }
 
-  double get total => subtotal + shippingFee;
+  double get total => discountedSubtotal + shippingFee;
+
+  double get totalSavings => productSavings + couponDiscount;
 
   double get amountUntilFreeShipping {
     final remaining = freeShippingThreshold - subtotal;
     return remaining > 0 ? remaining : 0.0;
+  }
+
+  /// Applies a supported promo code (`SAVE10` or `WELCOME20`).
+  bool applyCoupon(String code) {
+    final normalized = code.trim().toUpperCase();
+    if (normalized == 'SAVE10' || normalized == 'WELCOME20') {
+      _appliedCoupon = normalized;
+      return true;
+    }
+    return false;
+  }
+
+  void removeCoupon() {
+    _appliedCoupon = null;
   }
 
   void addItem(Product product, {int quantity = 1, String? variant}) {
@@ -73,21 +114,29 @@ class CartRepository {
 
   void clear() {
     _items.clear();
+    _appliedCoupon = null;
   }
 
-  Order? placeOrder() {
+  Order? placeOrder({
+    String deliveryAddress = 'Bengaluru, 560001',
+    String paymentMethod = 'UPI / Instant Pay',
+  }) {
     if (_items.isEmpty) return null;
     final order = Order(
       id: 'ORD-${_orderSequence++}',
       items: List<CartItem>.unmodifiable(_items),
       subtotal: subtotal,
+      discount: couponDiscount,
       shipping: shippingFee,
       total: total,
       createdAt: DateTime.now(),
       status: 'Confirmed',
+      deliveryAddress: deliveryAddress,
+      paymentMethod: paymentMethod,
     );
     _orders.insert(0, order);
     _items.clear();
+    _appliedCoupon = null;
     return order;
   }
 }
