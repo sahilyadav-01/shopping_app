@@ -25,12 +25,18 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
 
+  void _switchTab(int index) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    setState(() => _currentIndex = index);
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
       HomeView(
         homeViewModel: widget.homeViewModel,
         cartViewModel: widget.cartViewModel,
+        onNavigateToCart: () => _switchTab(2),
       ),
       FavoritesView(
         homeViewModel: widget.homeViewModel,
@@ -51,10 +57,7 @@ class _AppShellState extends State<AppShell> {
           final cartCount = widget.cartViewModel.totalItemCount;
           return NavigationBar(
             selectedIndex: _currentIndex,
-            onDestinationSelected: (index) {
-              ScaffoldMessenger.of(context).hideCurrentSnackBar();
-              setState(() => _currentIndex = index);
-            },
+            onDestinationSelected: _switchTab,
             destinations: <NavigationDestination>[
               const NavigationDestination(
                 icon: Icon(Icons.storefront_outlined),

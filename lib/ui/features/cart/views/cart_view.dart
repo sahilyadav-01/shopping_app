@@ -1,17 +1,146 @@
 import 'package:flutter/material.dart';
 
-import '../../../../domain/models/cart_item.dart';
-import '../../../core/widgets/product_visual.dart';
+import '../../../domain/models/cart_item.dart';
+import '../../core/widgets/product_visual.dart';
 import '../view_models/cart_view_model.dart';
 
-/// Shopping cart screen showing line items, shipping progress, and checkout.
-class CartView extends StatelessWidget {
+/// Flipkart/Amazon-style cart with coupons, price details, and checkout sheet.
+class CartView extends StatefulWidget {
   const CartView({super.key, required this.cartViewModel});
 
   final CartViewModel cartViewModel;
 
-  Future<void> _handleCheckout(BuildContext context) async {
-    final order = cartViewModel.checkout();
+  @override
+  State<CartView> createState() => _CartViewState();
+}
+
+class _CartViewState extends State<CartView> {
+  final TextEditingController _couponController = TextEditingController();
+
+  @override
+  void dispose() {
+    _couponController.dispose();
+    super.dispose();
+  }
+
+  void _applyCoupon() {
+    final code = _couponController.text.trim();
+    if (code.isEmpty) return;
+    final ok = widget.cartViewModel.applyCoupon(code);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? 'Coupon ${code.toUpperCase()} applied!'
+                : 'Invalid code. Try SAVE10 or WELCOME20',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  Future<void> _openCheckoutSheet() async {
+    String selectedPayment = 'UPI / Instant Pay';
+    String selectedAddress = 'Home • Bengaluru, 560001';
+    const paymentOptions = <String>[
+      'UPI / Instant Pay',
+      'Credit / Debit Card',
+      'Cash on Delivery',
+    ];
+    const addressOptions = <String>[
+      'Home • Bengaluru, 560001',
+      'Office • Outer Ring Rd, Bengaluru',
+    ];
+
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const Text(
+                      'Checkout',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Delivery Address',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    ...addressOptions.map((addr) {
+                      return RadioListTile<String>(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(addr),
+                        value: addr,
+                        groupValue: selectedAddress,
+                        onChanged: (v) {
+                          if (v != null) {
+                            setSheetState(() => selectedAddress = v);
+                          }
+                        },
+                      );
+                    }),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Payment Method',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 6),
+                    ...paymentOptions.map((method) {
+                      return RadioListTile<String>(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(method),
+                        value: method,
+                        groupValue: selectedPayment,
+                        onChanged: (v) {
+                          if (v != null) {
+                            setSheetState(() => selectedPayment = v);
+                          }
+                        },
+                      );
+                    }),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        key: const Key('place_order_btn'),
+                        onPressed: () => Navigator.of(sheetContext).pop(true),
+                        child: Text(
+                          'Place Order • \$${widget.cartViewModel.total.toStringAsFixed(2)}',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final order = widget.cartViewModel.checkout(
+      deliveryAddress: selectedAddress,
+      paymentMethod: selectedPayment,
+    );
     if (order == null) return;
 
     await showDialog<void>(
@@ -25,7 +154,7 @@ class CartView extends StatelessWidget {
           ),
           title: const Text('Order Confirmed!'),
           content: Text(
-            'Order ${order.id} for \$${order.total.toStringAsFixed(2)} has been placed.',
+            'Order ${order.id} for \$${order.total.toStringAsFixed(2)} via ${order.paymentMethod} has been placed.',
             textAlign: TextAlign.center,
           ),
           actions: <Widget>[
@@ -50,11 +179,11 @@ class CartView extends StatelessWidget {
         ),
         actions: <Widget>[
           ListenableBuilder(
-            listenable: cartViewModel,
+            listenable: widget.cartViewModel,
             builder: (context, _) {
-              if (cartViewModel.isEmpty) return const SizedBox.shrink();
+              if (widget.cartViewModel.isEmpty) return const SizedBox.shrink();
               return TextButton(
-                onPressed: cartViewModel.clearCart,
+                onPressed: widget.cartViewModel.clearCart,
                 child: const Text('Clear'),
               );
             },
@@ -62,9 +191,9 @@ class CartView extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: cartViewModel,
+        listenable: widget.cartViewModel,
         builder: (context, _) {
-          if (cartViewModel.isEmpty) {
+          if (widget.cartViewModel.isEmpty) {
             return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -83,7 +212,7 @@ class CartView extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Browse the catalog to add items.',
+                    'Browse deals and add items to your cart.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -93,8 +222,8 @@ class CartView extends StatelessWidget {
             );
           }
 
-          final progress = (cartViewModel.subtotal /
-                  cartViewModel.freeShippingThreshold)
+          final progress = (widget.cartViewModel.subtotal /
+                  widget.cartViewModel.freeShippingThreshold)
               .clamp(0.0, 1.0);
 
           return Column(
@@ -110,9 +239,9 @@ class CartView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      cartViewModel.amountUntilFreeShipping == 0
-                          ? 'You unlocked free shipping!'
-                          : 'Add \$${cartViewModel.amountUntilFreeShipping.toStringAsFixed(2)} more for free shipping',
+                      widget.cartViewModel.amountUntilFreeShipping == 0
+                          ? 'Your order qualifies for FREE Express Delivery!'
+                          : 'Add \$${widget.cartViewModel.amountUntilFreeShipping.toStringAsFixed(2)} more for free delivery',
                       style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -126,19 +255,89 @@ class CartView extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: ListView.separated(
+                child: ListView(
                   padding: const EdgeInsets.all(16),
-                  itemCount: cartViewModel.items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final item = cartViewModel.items[index];
-                    return _CartItemTile(
-                      item: item,
-                      onIncrement: () => cartViewModel.incrementQuantity(item),
-                      onDecrement: () => cartViewModel.decrementQuantity(item),
-                      onRemove: () => cartViewModel.removeItem(item),
-                    );
-                  },
+                  children: <Widget>[
+                    ...widget.cartViewModel.items.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _CartItemTile(
+                          item: item,
+                          onIncrement: () =>
+                              widget.cartViewModel.incrementQuantity(item),
+                          onDecrement: () =>
+                              widget.cartViewModel.decrementQuantity(item),
+                          onRemove: () => widget.cartViewModel.removeItem(item),
+                        ),
+                      ),
+                    ),
+
+                    // Apply Coupon Card
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const Text(
+                              'Apply Promo Coupon',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: TextField(
+                                    key: const Key('coupon_field'),
+                                    controller: _couponController,
+                                    textCapitalization:
+                                        TextCapitalization.characters,
+                                    decoration: const InputDecoration(
+                                      hintText: 'SAVE10 or WELCOME20',
+                                      isDense: true,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                FilledButton.tonal(
+                                  key: const Key('apply_coupon_btn'),
+                                  onPressed: _applyCoupon,
+                                  child: const Text('Apply'),
+                                ),
+                              ],
+                            ),
+                            if (widget.cartViewModel.appliedCoupon != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Row(
+                                  children: <Widget>[
+                                    const Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 16,
+                                      color: Color(0xFF16A34A),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '${widget.cartViewModel.appliedCoupon} applied (-\$$couponFormatted)',
+                                      style: const TextStyle(
+                                        color: Color(0xFF16A34A),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    TextButton(
+                                      onPressed:
+                                          widget.cartViewModel.removeCoupon,
+                                      child: const Text('Remove'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Container(
@@ -155,29 +354,57 @@ class CartView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       _SummaryRow(
-                        label: 'Subtotal',
-                        value: '\$${cartViewModel.subtotal.toStringAsFixed(2)}',
+                        label: 'Price (${widget.cartViewModel.totalItemCount} items)',
+                        value:
+                            '\$${widget.cartViewModel.totalMrp.toStringAsFixed(2)}',
                       ),
+                      if (widget.cartViewModel.couponDiscount > 0) ...<Widget>[
+                        const SizedBox(height: 6),
+                        _SummaryRow(
+                          label: 'Coupon Discount',
+                          value:
+                              '-\$${widget.cartViewModel.couponDiscount.toStringAsFixed(2)}',
+                          valueColor: const Color(0xFF16A34A),
+                        ),
+                      ],
                       const SizedBox(height: 6),
                       _SummaryRow(
-                        label: 'Shipping',
-                        value: cartViewModel.shippingFee == 0
+                        label: 'Delivery Charges',
+                        value: widget.cartViewModel.shippingFee == 0
                             ? 'FREE'
-                            : '\$${cartViewModel.shippingFee.toStringAsFixed(2)}',
+                            : '\$${widget.cartViewModel.shippingFee.toStringAsFixed(2)}',
+                        valueColor: widget.cartViewModel.shippingFee == 0
+                            ? const Color(0xFF16A34A)
+                            : null,
                       ),
                       const Divider(height: 20),
                       _SummaryRow(
-                        label: 'Total',
-                        value: '\$${cartViewModel.total.toStringAsFixed(2)}',
+                        label: 'Total Amount',
+                        value:
+                            '\$${widget.cartViewModel.total.toStringAsFixed(2)}',
                         isBold: true,
                       ),
-                      const SizedBox(height: 14),
+                      if (widget.cartViewModel.totalSavings > 0) ...<Widget>[
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'You will save \$${widget.cartViewModel.totalSavings.toStringAsFixed(2)} on this order',
+                            style: const TextStyle(
+                              color: Color(0xFF16A34A),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton(
                           key: const Key('checkout_btn'),
-                          onPressed: () => _handleCheckout(context),
-                          child: const Text('Checkout'),
+                          onPressed: _openCheckoutSheet,
+                          child: const Text('Proceed to Checkout'),
                         ),
                       ),
                     ],
@@ -190,6 +417,9 @@ class CartView extends StatelessWidget {
       ),
     );
   }
+
+  String get couponFormatted =>
+      widget.cartViewModel.couponDiscount.toStringAsFixed(2);
 }
 
 class _CartItemTile extends StatelessWidget {
@@ -219,7 +449,10 @@ class _CartItemTile extends StatelessWidget {
           color: theme.colorScheme.error,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.onError),
+        child: Icon(
+          Icons.delete_outline_rounded,
+          color: theme.colorScheme.onError,
+        ),
       ),
       child: Card(
         child: Padding(
@@ -236,6 +469,12 @@ class _CartItemTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    Text(
+                      item.product.brand,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                     Text(
                       item.product.name,
                       maxLines: 1,
@@ -298,15 +537,17 @@ class _SummaryRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.isBold = false,
+    this.valueColor,
   });
 
   final String label;
   final String value;
   final bool isBold;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
-    final style = isBold
+    final baseStyle = isBold
         ? Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             )
@@ -314,8 +555,11 @@ class _SummaryRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        Text(label, style: style),
-        Text(value, style: style),
+        Text(label, style: baseStyle),
+        Text(
+          value,
+          style: baseStyle?.copyWith(color: valueColor),
+        ),
       ],
     );
   }

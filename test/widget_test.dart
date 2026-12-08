@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping_app/main.dart';
 
 void main() {
-  testWidgets('Browse catalog, filter, add to cart, and checkout',
+  testWidgets('Browse catalog, filter, add to cart, apply coupon, and checkout',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ShoppingApp());
 
-    // Initial catalog renders products.
+    // Initial marketplace catalog renders.
     expect(find.text('ShopSwift'), findsOneWidget);
-    expect(find.text('Studio Wireless Headphones'), findsOneWidget);
+    expect(find.text('Deals of the Day'), findsOneWidget);
+    expect(find.text('Studio Wireless Headphones'), findsWidgets);
 
     // Search filters the grid.
     await tester.enterText(find.byKey(const Key('search_field')), 'Keyboard');
@@ -20,7 +21,7 @@ void main() {
     // Clear search.
     await tester.tap(find.byKey(const Key('clear_search_btn')));
     await tester.pump();
-    expect(find.text('Studio Wireless Headphones'), findsOneWidget);
+    expect(find.text('Studio Wireless Headphones'), findsWidgets);
 
     // Quick-add first product to cart.
     final quickAddBtn = find.byKey(const Key('quick_add_p1'));
@@ -29,16 +30,24 @@ void main() {
     await tester.tap(quickAddBtn);
     await tester.pump();
 
-    // Navigate to Cart tab and wait for the quick-add SnackBar to dismiss.
+    // Navigate to Cart tab.
     await tester.tap(find.text('Cart'));
-    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     expect(find.text('Your Cart'), findsOneWidget);
     expect(find.text('Studio Wireless Headphones'), findsOneWidget);
 
-    // Checkout and confirm dialog.
+    // Apply SAVE10 coupon.
+    await tester.enterText(find.byKey(const Key('coupon_field')), 'SAVE10');
+    await tester.tap(find.byKey(const Key('apply_coupon_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Coupon Discount'), findsOneWidget);
+
+    // Open Checkout bottom sheet and place order.
     await tester.tap(find.byKey(const Key('checkout_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('place_order_btn')));
     await tester.pumpAndSettle();
 
     expect(find.text('Order Confirmed!'), findsOneWidget);

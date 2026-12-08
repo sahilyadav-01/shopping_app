@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../cart/view_models/cart_view_model.dart';
 
-/// Screen displaying placed orders from the current session.
+/// Screen displaying placed marketplace orders with delivery and payment details.
 class OrdersView extends StatelessWidget {
   const OrdersView({super.key, required this.cartViewModel});
 
@@ -14,7 +14,7 @@ class OrdersView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Orders',
+          'My Orders',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
@@ -67,6 +67,11 @@ class OrdersView extends StatelessWidget {
                           ),
                           Chip(
                             label: Text(order.status),
+                            backgroundColor: const Color(0xFFDCFCE7),
+                            labelStyle: const TextStyle(
+                              color: Color(0xFF15803D),
+                              fontWeight: FontWeight.w700,
+                            ),
                             visualDensity: VisualDensity.compact,
                           ),
                         ],
@@ -75,6 +80,19 @@ class OrdersView extends StatelessWidget {
                       Text(
                         '${order.totalItems} item(s) • Total \$${order.total.toStringAsFixed(2)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Delivering to: ${order.deliveryAddress}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        'Paid via: ${order.paymentMethod}',
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
