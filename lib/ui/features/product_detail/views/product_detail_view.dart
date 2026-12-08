@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/product.dart';
-import '../../core/widgets/product_visual.dart';
+import '../../../../domain/models/product.dart';
+import '../../../core/widgets/product_visual.dart';
 import '../../cart/view_models/cart_view_model.dart';
 import '../../home/view_models/home_view_model.dart';
 

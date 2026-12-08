@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/cart_item.dart';
-import '../../core/widgets/product_visual.dart';
+import '../../../../domain/models/cart_item.dart';
+import '../../../core/widgets/product_visual.dart';
 import '../view_models/cart_view_model.dart';
 
 /// Shopping cart screen showing line items, shipping progress, and checkout.

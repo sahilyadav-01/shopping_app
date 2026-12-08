@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/cart_repository.dart';
-import '../../../domain/models/cart_item.dart';
-import '../../../domain/models/order.dart';
-import '../../../domain/models/product.dart';
+import '../../../../data/repositories/cart_repository.dart';
+import '../../../../domain/models/cart_item.dart';
+import '../../../../domain/models/order.dart';
+import '../../../../domain/models/product.dart';
 
 /// ViewModel managing shopping cart state and checkout actions.
 class CartViewModel extends ChangeNotifier {
