@@ -11,10 +11,12 @@ class FavoritesView extends StatelessWidget {
     super.key,
     required this.homeViewModel,
     required this.cartViewModel,
+    this.onNavigateToCart,
   });
 
   final HomeViewModel homeViewModel;
   final CartViewModel cartViewModel;
+  final VoidCallback? onNavigateToCart;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +116,7 @@ class FavoritesView extends StatelessWidget {
                           product: product,
                           homeViewModel: homeViewModel,
                           cartViewModel: cartViewModel,
+                          onBuyNow: onNavigateToCart,
                         ),
                       ),
                     );

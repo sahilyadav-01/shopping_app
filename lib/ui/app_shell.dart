@@ -41,6 +41,7 @@ class _AppShellState extends State<AppShell> {
       listenable: widget.profileViewModel,
       builder: (context, _) {
         if (widget.profileViewModel.shouldShowLoginGate) {
+          _currentIndex = 0;
           return LoginView(profileViewModel: widget.profileViewModel);
         }
 
@@ -48,11 +49,13 @@ class _AppShellState extends State<AppShell> {
           HomeView(
             homeViewModel: widget.homeViewModel,
             cartViewModel: widget.cartViewModel,
+            profileViewModel: widget.profileViewModel,
             onNavigateToCart: () => _switchTab(2),
           ),
           FavoritesView(
             homeViewModel: widget.homeViewModel,
             cartViewModel: widget.cartViewModel,
+            onNavigateToCart: () => _switchTab(2),
           ),
           CartView(
             cartViewModel: widget.cartViewModel,

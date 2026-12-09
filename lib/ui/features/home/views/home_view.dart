@@ -5,6 +5,7 @@ import '../../../../domain/models/product.dart';
 import '../../../core/widgets/product_visual.dart';
 import '../../cart/view_models/cart_view_model.dart';
 import '../../product_detail/views/product_detail_view.dart';
+import '../../profile/view_models/profile_view_model.dart';
 import '../view_models/home_view_model.dart';
 
 /// Flipkart/Amazon-inspired marketplace home screen.
@@ -13,11 +14,13 @@ class HomeView extends StatefulWidget {
     super.key,
     required this.homeViewModel,
     required this.cartViewModel,
+    this.profileViewModel,
     this.onNavigateToCart,
   });
 
   final HomeViewModel homeViewModel;
   final CartViewModel cartViewModel;
+  final ProfileViewModel? profileViewModel;
   final VoidCallback? onNavigateToCart;
 
   @override
@@ -68,7 +71,8 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Future<void> _showLocationPicker() async {
-    const locations = <String>[
+    final savedAddresses = widget.profileViewModel?.addresses ?? const [];
+    const fallbackLocations = <String>[
       'Bengaluru 560001',
       'Mumbai 400001',
       'New Delhi 110001',
@@ -90,28 +94,55 @@ class _HomeViewState extends State<HomeView> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
-              ...locations.map((loc) {
-                final isSelected = loc == widget.homeViewModel.deliveryLocation;
-                return ListTile(
-                  leading: Icon(
-                    Icons.location_on_rounded,
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.primary
+              if (savedAddresses.isNotEmpty)
+                ...savedAddresses.map((addr) {
+                  final isSelected = addr.shortLocation ==
+                      widget.homeViewModel.deliveryLocation;
+                  return ListTile(
+                    leading: Icon(
+                      Icons.location_on_rounded,
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text('${addr.label} • ${addr.shortLocation}'),
+                    subtitle: Text(addr.street),
+                    trailing: isSelected
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                          )
                         : null,
-                  ),
-                  title: Text(loc),
-                  trailing: isSelected
-                      ? Icon(
-                          Icons.check_circle_rounded,
-                          color: Theme.of(context).colorScheme.primary,
-                        )
-                      : null,
-                  onTap: () {
-                    widget.homeViewModel.updateDeliveryLocation(loc);
-                    Navigator.of(sheetContext).pop();
-                  },
-                );
-              }),
+                    onTap: () {
+                      widget.profileViewModel?.selectDefaultAddress(addr.id);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  );
+                })
+              else
+                ...fallbackLocations.map((loc) {
+                  final isSelected =
+                      loc == widget.homeViewModel.deliveryLocation;
+                  return ListTile(
+                    leading: Icon(
+                      Icons.location_on_rounded,
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(loc),
+                    trailing: isSelected
+                        ? Icon(
+                            Icons.check_circle_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                          )
+                        : null,
+                    onTap: () {
+                      widget.homeViewModel.updateDeliveryLocation(loc);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  );
+                }),
               const SizedBox(height: 8),
             ],
           ),
@@ -606,7 +637,7 @@ class _HomeViewState extends State<HomeView> {
                           crossAxisCount: crossAxisCount,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          childAspectRatio: 0.56,
+                          childAspectRatio: width >= 600 ? 0.68 : 0.56,
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
