@@ -31,19 +31,8 @@ class ProfileView extends StatelessWidget {
     final cityController = TextEditingController();
     final pincodeController = TextEditingController();
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            4,
-            20,
-            MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-          ),
-          child: SingleChildScrollView(
+    try {
+      await showModalBottomSheet<void>(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,6 +135,14 @@ class ProfileView extends StatelessWidget {
         );
       },
     );
+    } finally {
+      labelController.dispose();
+      nameController.dispose();
+      phoneController.dispose();
+      streetController.dispose();
+      cityController.dispose();
+      pincodeController.dispose();
+    }
   }
 
   Future<void> _showEditProfileSheet(BuildContext context) async {
@@ -156,19 +153,20 @@ class ProfileView extends StatelessWidget {
     final emailController =
         TextEditingController(text: profileViewModel.user.email);
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            4,
-            20,
-            MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-          ),
-          child: Column(
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (sheetContext) {
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              4,
+              20,
+              MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+            ),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -223,6 +221,11 @@ class ProfileView extends StatelessWidget {
         );
       },
     );
+    } finally {
+      nameController.dispose();
+      phoneController.dispose();
+      emailController.dispose();
+    }
   }
 
   Future<void> _showCouponsSheet(BuildContext context) async {
