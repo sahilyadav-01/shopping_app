@@ -32,14 +32,14 @@ class _CartViewState extends State<CartView> {
   void _applyCoupon() {
     final code = _couponController.text.trim();
     if (code.isEmpty) return;
-    final ok = widget.cartViewModel.applyCoupon(code);
-    if (!ok) {
+    final error = widget.cartViewModel.applyCouponWithReason(code);
+    if (error != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Invalid code. Try SAVE10 or WELCOME20'),
-            duration: Duration(seconds: 2),
+          SnackBar(
+            content: Text(error),
+            duration: const Duration(seconds: 2),
           ),
         );
     }
@@ -158,6 +158,7 @@ class _CartViewState extends State<CartView> {
       paymentMethod: selectedPayment,
     );
     if (order == null) return;
+    _couponController.clear();
 
     await showDialog<void>(
       context: context,
@@ -199,7 +200,10 @@ class _CartViewState extends State<CartView> {
             builder: (context, _) {
               if (widget.cartViewModel.isEmpty) return const SizedBox.shrink();
               return TextButton(
-                onPressed: widget.cartViewModel.clearCart,
+                onPressed: () {
+                  _couponController.clear();
+                  widget.cartViewModel.clearCart();
+                },
                 child: const Text('Clear'),
               );
             },
@@ -342,8 +346,10 @@ class _CartViewState extends State<CartView> {
                                     ),
                                     const Spacer(),
                                     TextButton(
-                                      onPressed:
-                                          widget.cartViewModel.removeCoupon,
+                                      onPressed: () {
+                                        _couponController.clear();
+                                        widget.cartViewModel.removeCoupon();
+                                      },
                                       child: const Text('Remove'),
                                     ),
                                   ],

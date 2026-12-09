@@ -46,6 +46,14 @@ class CartViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? applyCouponWithReason(String code) {
+    final error = _cartRepository.applyCouponWithReason(code);
+    if (error == null) {
+      notifyListeners();
+    }
+    return error;
+  }
+
   bool applyCoupon(String code) {
     final success = _cartRepository.applyCoupon(code);
     if (success) {

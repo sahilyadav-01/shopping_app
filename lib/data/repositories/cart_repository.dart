@@ -62,14 +62,25 @@ class CartRepository {
   }
 
   /// Applies a supported promo code (`SAVE10` or `WELCOME20`).
-  bool applyCoupon(String code) {
+  /// Returns `null` on success, or an error message if invalid/ineligible.
+  String? applyCouponWithReason(String code) {
     final normalized = code.trim().toUpperCase();
-    if (normalized == 'SAVE10' || normalized == 'WELCOME20') {
+    if (normalized == 'SAVE10') {
       _appliedCoupon = normalized;
-      return true;
+      return null;
     }
-    return false;
+    if (normalized == 'WELCOME20') {
+      if (subtotal < 100.0) {
+        return 'WELCOME20 requires a minimum subtotal of \$100';
+      }
+      _appliedCoupon = normalized;
+      return null;
+    }
+    return 'Invalid code. Try SAVE10 or WELCOME20';
   }
+
+  /// Applies a supported promo code (`SAVE10` or `WELCOME20`).
+  bool applyCoupon(String code) => applyCouponWithReason(code) == null;
 
   void removeCoupon() {
     _appliedCoupon = null;
