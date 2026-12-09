@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/cart_item.dart';
-import '../../core/widgets/product_visual.dart';
+import '../../../../domain/models/cart_item.dart';
+import '../../../core/widgets/product_visual.dart';
 import '../view_models/cart_view_model.dart';
 
 /// Flipkart/Amazon-style cart with coupons, price details, and checkout sheet.
@@ -27,18 +27,16 @@ class _CartViewState extends State<CartView> {
     final code = _couponController.text.trim();
     if (code.isEmpty) return;
     final ok = widget.cartViewModel.applyCoupon(code);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            ok
-                ? 'Coupon ${code.toUpperCase()} applied!'
-                : 'Invalid code. Try SAVE10 or WELCOME20',
+    if (!ok) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Invalid code. Try SAVE10 or WELCOME20'),
+            duration: Duration(seconds: 2),
           ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
+        );
+    }
   }
 
   Future<void> _openCheckoutSheet() async {
@@ -82,17 +80,20 @@ class _CartViewState extends State<CartView> {
                     ),
                     const SizedBox(height: 6),
                     ...addressOptions.map((addr) {
-                      return RadioListTile<String>(
+                      final selected = addr == selectedAddress;
+                      return ListTile(
                         contentPadding: EdgeInsets.zero,
                         dense: true,
+                        leading: Icon(
+                          selected
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_off_rounded,
+                          color: selected
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
                         title: Text(addr),
-                        value: addr,
-                        groupValue: selectedAddress,
-                        onChanged: (v) {
-                          if (v != null) {
-                            setSheetState(() => selectedAddress = v);
-                          }
-                        },
+                        onTap: () => setSheetState(() => selectedAddress = addr),
                       );
                     }),
                     const SizedBox(height: 10),
@@ -102,17 +103,21 @@ class _CartViewState extends State<CartView> {
                     ),
                     const SizedBox(height: 6),
                     ...paymentOptions.map((method) {
-                      return RadioListTile<String>(
+                      final selected = method == selectedPayment;
+                      return ListTile(
                         contentPadding: EdgeInsets.zero,
                         dense: true,
+                        leading: Icon(
+                          selected
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_off_rounded,
+                          color: selected
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
                         title: Text(method),
-                        value: method,
-                        groupValue: selectedPayment,
-                        onChanged: (v) {
-                          if (v != null) {
-                            setSheetState(() => selectedPayment = v);
-                          }
-                        },
+                        onTap: () =>
+                            setSheetState(() => selectedPayment = method),
                       );
                     }),
                     const SizedBox(height: 14),

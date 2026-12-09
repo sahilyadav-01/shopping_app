@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/product_repository.dart';
-import '../../../domain/models/product.dart';
+import '../../../../data/repositories/product_repository.dart';
+import '../../../../domain/models/product.dart';
 
 /// ViewModel managing catalog filtering, sorting, delivery location, and favorites.
 class HomeViewModel extends ChangeNotifier {

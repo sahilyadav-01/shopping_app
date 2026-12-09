@@ -23,9 +23,13 @@ void main() {
     await tester.pump();
     expect(find.text('Studio Wireless Headphones'), findsWidgets);
 
-    // Quick-add first product to cart.
+    // Scroll down to the product grid and quick-add first product to cart.
     final quickAddBtn = find.byKey(const Key('quick_add_p1'));
-    await tester.ensureVisible(quickAddBtn);
+    await tester.scrollUntilVisible(
+      quickAddBtn,
+      250.0,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(quickAddBtn);
     await tester.pump();
@@ -38,8 +42,12 @@ void main() {
     expect(find.text('Studio Wireless Headphones'), findsOneWidget);
 
     // Apply SAVE10 coupon.
+    final applyCouponBtn = find.byKey(const Key('apply_coupon_btn'));
+    await tester.ensureVisible(applyCouponBtn);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('coupon_field')), 'SAVE10');
-    await tester.tap(find.byKey(const Key('apply_coupon_btn')));
+    await tester.tap(applyCouponBtn);
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.text('Coupon Discount'), findsOneWidget);
 
