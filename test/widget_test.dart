@@ -83,7 +83,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('My Account'), findsOneWidget);
-    expect(find.text('Saved Addresses & Location'), findsOneWidget);
     expect(find.text('250 SuperCoins'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Saved Addresses & Location'),
+      200.0,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Saved Addresses & Location'), findsOneWidget);
   });
 }
