@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../../../domain/models/cart_item.dart';
 import '../../../core/widgets/product_visual.dart';
+import '../../profile/view_models/profile_view_model.dart';
 import '../view_models/cart_view_model.dart';
 
 /// Flipkart/Amazon-style cart with coupons, price details, and checkout sheet.
 class CartView extends StatefulWidget {
-  const CartView({super.key, required this.cartViewModel});
+  const CartView({
+    super.key,
+    required this.cartViewModel,
+    this.profileViewModel,
+  });
 
   final CartViewModel cartViewModel;
+  final ProfileViewModel? profileViewModel;
 
   @override
   State<CartView> createState() => _CartViewState();
@@ -41,15 +47,20 @@ class _CartViewState extends State<CartView> {
 
   Future<void> _openCheckoutSheet() async {
     String selectedPayment = 'UPI / Instant Pay';
-    String selectedAddress = 'Home • Bengaluru, 560001';
+    final savedAddresses = widget.profileViewModel?.addresses
+            .map((a) => a.fullAddress)
+            .toList() ??
+        const <String>[
+          'Home • Bengaluru, 560001',
+          'Office • Outer Ring Rd, Bengaluru',
+        ];
+    String selectedAddress =
+        widget.profileViewModel?.defaultAddress.fullAddress ??
+            savedAddresses.first;
     const paymentOptions = <String>[
       'UPI / Instant Pay',
       'Credit / Debit Card',
       'Cash on Delivery',
-    ];
-    const addressOptions = <String>[
-      'Home • Bengaluru, 560001',
-      'Office • Outer Ring Rd, Bengaluru',
     ];
 
     final confirmed = await showModalBottomSheet<bool>(
@@ -79,7 +90,7 @@ class _CartViewState extends State<CartView> {
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 6),
-                    ...addressOptions.map((addr) {
+                    ...savedAddresses.map((addr) {
                       final selected = addr == selectedAddress;
                       return ListTile(
                         contentPadding: EdgeInsets.zero,

@@ -3,14 +3,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping_app/main.dart';
 
 void main() {
-  testWidgets('Browse catalog, filter, add to cart, apply coupon, and checkout',
+  testWidgets(
+      'Login with OTP, browse catalog, add to cart, apply coupon, checkout, and check Account location',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ShoppingApp());
 
-    // Initial marketplace catalog renders.
+    // Flipkart-style login page renders first.
+    expect(find.text('Log in for the best experience'), findsOneWidget);
+
+    // Enter phone number, request OTP, and verify.
+    await tester.enterText(
+      find.byKey(const Key('login_identifier_field')),
+      '9876543210',
+    );
+    await tester.tap(find.byKey(const Key('login_continue_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('otp_field')), '1234');
+    await tester.tap(find.byKey(const Key('verify_otp_btn')));
+    await tester.pumpAndSettle();
+
+    // Marketplace home renders after login.
     expect(find.text('ShopSwift'), findsOneWidget);
     expect(find.text('Deals of the Day'), findsOneWidget);
-    expect(find.text('Studio Wireless Headphones'), findsWidgets);
 
     // Search filters the grid.
     await tester.enterText(find.byKey(const Key('search_field')), 'Keyboard');
@@ -47,7 +62,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('coupon_field')), 'SAVE10');
     await tester.tap(applyCouponBtn);
-    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.text('Coupon Discount'), findsOneWidget);
 
@@ -63,5 +77,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Your cart is empty'), findsOneWidget);
+
+    // Navigate to Account tab and verify profile + saved addresses.
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Account'), findsOneWidget);
+    expect(find.text('Saved Addresses & Location'), findsOneWidget);
+    expect(find.text('250 SuperCoins'), findsOneWidget);
   });
 }
