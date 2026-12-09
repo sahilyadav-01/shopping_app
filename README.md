@@ -55,3 +55,11 @@ lib/
    flutter build apk --debug --split-per-abi
    ```
    *(If setting up iOS from scratch on macOS, run `flutter create --platforms=ios .` first to generate `Runner.xcodeproj`.)*
+
+## Author
+- **Sahil Yadav** — [GitHub](https://github.com/sahilyadav-01)
+
+## Terms & Policy
+- **Terms of Use**: This application is a demo e-commerce / marketplace project built for educational and portfolio purposes. All product listings, prices, promo codes (`SAVE10`, `WELCOME20`), and checkout/payment flows are simulated and do not process real transactions.
+- **Privacy Policy**: ShopSwift runs completely offline with local in-memory state. No personal information, delivery addresses, payment details, or analytics are collected, stored externally, or shared with third parties.
+- **License**: Provided as-is for learning and development use.
