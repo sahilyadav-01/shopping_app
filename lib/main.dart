@@ -61,6 +61,8 @@ class _ShoppingAppState extends State<ShoppingApp> {
       title: 'ShopSwift',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
       home: AppShell(
         homeViewModel: _homeViewModel,
         cartViewModel: _cartViewModel,

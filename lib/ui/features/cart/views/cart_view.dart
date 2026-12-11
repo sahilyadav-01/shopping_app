@@ -409,7 +409,7 @@ class _CartViewState extends State<CartView> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: theme.colorScheme.surface,
                   border: Border(
                     top: BorderSide(color: theme.colorScheme.outlineVariant),
                   ),

@@ -356,7 +356,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: theme.colorScheme.surface,
             border: Border(
               top: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
