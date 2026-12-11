@@ -293,7 +293,7 @@ class _LoginViewState extends State<LoginView> {
                         key: const Key('otp_field'),
                         controller: _otpController,
                         keyboardType: TextInputType.number,
-                        maxLength: 6,
+                        maxLength: 4,
                         decoration: InputDecoration(
                           labelText: 'Enter OTP',
                           hintText: '1234',

@@ -589,7 +589,7 @@ class ProfileView extends StatelessWidget {
                     subtitle: Text(
                       '${address.recipientName} • ${address.street}, ${address.city} ${address.pincode}',
                     ),
-                    trailing: profileViewModel.addresses.length > 1
+                    trailing: isLoggedIn && profileViewModel.addresses.length > 1
                         ? IconButton(
                             icon: const Icon(Icons.delete_outline_rounded),
                             onPressed: () =>

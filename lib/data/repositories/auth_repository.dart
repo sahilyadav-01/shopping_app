@@ -87,6 +87,7 @@ class AuthRepository {
     _hasSkippedLogin = false;
     _user = _defaultUser;
     _addresses = List<SavedAddress>.from(_defaultAddresses);
+    _addressSequence = 3;
   }
 
   bool updateProfile({
