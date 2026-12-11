@@ -100,8 +100,13 @@ class _CartViewState extends State<CartView> {
         return StatefulBuilder(
           builder: (sheetContext, setSheetState) {
             return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  4,
+                  20,
+                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,6 +317,7 @@ class _CartViewState extends State<CartView> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _CartItemTile(
                           item: item,
+                          maxQuantity: widget.cartViewModel.maxQuantityPerItem,
                           onIncrement: () =>
                               widget.cartViewModel.incrementQuantity(item),
                           onDecrement: () =>
@@ -476,12 +482,14 @@ class _CartViewState extends State<CartView> {
 class _CartItemTile extends StatelessWidget {
   const _CartItemTile({
     required this.item,
+    required this.maxQuantity,
     required this.onIncrement,
     required this.onDecrement,
     required this.onRemove,
   });
 
   final CartItem item;
+  final int maxQuantity;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onRemove;
@@ -570,7 +578,7 @@ class _CartItemTile extends StatelessWidget {
                   ),
                   IconButton(
                     key: Key('inc_${item.product.id}'),
-                    onPressed: item.quantity < 10 ? onIncrement : null,
+                    onPressed: item.quantity < maxQuantity ? onIncrement : null,
                     icon: const Icon(Icons.add_circle_outline_rounded),
                   ),
                 ],

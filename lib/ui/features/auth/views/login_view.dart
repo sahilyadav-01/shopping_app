@@ -47,7 +47,7 @@ class _LoginViewState extends State<LoginView> {
       setState(() => _errorText = 'Please enter a valid email address');
       return;
     }
-    if (!_useEmail && !AuthRepository.isValidPhone(input)) {
+    if (!_useEmail && !RegExp(r'^\d{10}$').hasMatch(input.replaceAll(RegExp(r'\D'), ''))) {
       setState(() => _errorText = 'Please enter a valid 10-digit mobile number');
       return;
     }

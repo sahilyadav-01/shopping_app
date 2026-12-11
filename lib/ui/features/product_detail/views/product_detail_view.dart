@@ -288,7 +288,9 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 ),
               ),
               IconButton.outlined(
-                onPressed: () => setState(() => _quantity++),
+                onPressed: _quantity < widget.cartViewModel.maxQuantityPerItem
+                    ? () => setState(() => _quantity++)
+                    : null,
                 icon: const Icon(Icons.add_rounded),
               ),
             ],
@@ -361,8 +363,12 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 child: OutlinedButton.icon(
                   key: const Key('detail_add_to_cart_btn'),
                   onPressed: _addToCart,
-                  icon: const Icon(Icons.add_shopping_cart_rounded),
-                  label: const Text('Add to Cart'),
+                  icon: const Icon(Icons.add_shopping_cart_rounded, size: 18),
+                  label: const Text(
+                    'Add to Cart',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -370,9 +376,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 child: FilledButton.icon(
                   key: const Key('detail_buy_now_btn'),
                   onPressed: _buyNow,
-                  icon: const Icon(Icons.flash_on_rounded),
+                  icon: const Icon(Icons.flash_on_rounded, size: 18),
                   label: Text(
                     'Buy Now • \$${(product.price * _quantity).toStringAsFixed(0)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
