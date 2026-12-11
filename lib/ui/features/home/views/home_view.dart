@@ -53,12 +53,18 @@ class _HomeViewState extends State<HomeView> {
   }
 
   void _quickAdd(Product product) {
+    final beforeCount = widget.cartViewModel.totalItemCount;
     widget.cartViewModel.addToCart(product);
+    final added = widget.cartViewModel.totalItemCount > beforeCount;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Added ${product.name} to cart'),
+          content: Text(
+            added
+                ? 'Added ${product.name} to cart'
+                : 'Maximum quantity (${widget.cartViewModel.maxQuantityPerItem}) reached for ${product.name}',
+          ),
           duration: const Duration(seconds: 2),
           action: widget.onNavigateToCart != null
               ? SnackBarAction(
@@ -83,21 +89,21 @@ class _HomeViewState extends State<HomeView> {
       showDragHandle: true,
       builder: (sheetContext) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
-                child: Text(
-                  'Choose your delivery location',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: Text(
+                    'Choose your delivery location',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
-              if (savedAddresses.isNotEmpty)
-                ...savedAddresses.map((addr) {
-                  final isSelected = addr.shortLocation ==
-                      widget.homeViewModel.deliveryLocation;
+                if (savedAddresses.isNotEmpty)
+                  ...savedAddresses.map((addr) {
+                    final isSelected = addr.isDefault;
                   return ListTile(
                     leading: Icon(
                       Icons.location_on_rounded,
@@ -145,6 +151,7 @@ class _HomeViewState extends State<HomeView> {
                 }),
               const SizedBox(height: 8),
             ],
+          ),
           ),
         );
       },
