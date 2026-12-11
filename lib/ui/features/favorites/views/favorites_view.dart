@@ -87,13 +87,25 @@ class FavoritesView extends StatelessWidget {
                         tooltip: 'Add to cart',
                         icon: const Icon(Icons.add_shopping_cart_rounded),
                         onPressed: () {
+                          final beforeCount = cartViewModel.totalItemCount;
                           cartViewModel.addToCart(product);
+                          final added = cartViewModel.totalItemCount > beforeCount;
                           ScaffoldMessenger.of(context)
                             ..hideCurrentSnackBar()
                             ..showSnackBar(
                               SnackBar(
-                                content: Text('Added ${product.name} to cart'),
+                                content: Text(
+                                  added
+                                      ? 'Added ${product.name} to cart'
+                                      : 'Maximum quantity (${cartViewModel.maxQuantityPerItem}) reached for ${product.name}',
+                                ),
                                 duration: const Duration(seconds: 2),
+                                action: onNavigateToCart != null
+                                    ? SnackBarAction(
+                                        label: 'VIEW CART',
+                                        onPressed: onNavigateToCart!,
+                                      )
+                                    : null,
                               ),
                             );
                         },

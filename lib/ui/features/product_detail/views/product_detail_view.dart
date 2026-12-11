@@ -37,17 +37,21 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   }
 
   void _addToCart() {
+    final beforeCount = widget.cartViewModel.totalItemCount;
     widget.cartViewModel.addToCart(
       widget.product,
       quantity: _quantity,
       variant: _selectedVariant,
     );
+    final added = widget.cartViewModel.totalItemCount - beforeCount;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(
-            'Added $_quantity x ${widget.product.name} to cart',
+            added > 0
+                ? 'Added $added x ${widget.product.name} to cart'
+                : 'Maximum quantity (${widget.cartViewModel.maxQuantityPerItem}) reached for ${widget.product.name}',
           ),
           duration: const Duration(seconds: 2),
         ),
