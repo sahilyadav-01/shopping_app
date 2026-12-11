@@ -8,10 +8,12 @@ class ProfileViewModel extends ChangeNotifier {
   ProfileViewModel({
     required AuthRepository authRepository,
     this.onLocationChanged,
+    this.onSessionReset,
   }) : _authRepository = authRepository;
 
   final AuthRepository _authRepository;
   final ValueChanged<String>? onLocationChanged;
+  final VoidCallback? onSessionReset;
 
   bool _notificationsEnabled = true;
 
@@ -25,6 +27,7 @@ class ProfileViewModel extends ChangeNotifier {
 
   void login({String? name, String? phone, String? email}) {
     _authRepository.login(name: name, phone: phone, email: email);
+    onLocationChanged?.call(_authRepository.defaultAddress.shortLocation);
     notifyListeners();
   }
 
@@ -35,19 +38,26 @@ class ProfileViewModel extends ChangeNotifier {
 
   void logout() {
     _authRepository.logout();
+    _notificationsEnabled = true;
+    onSessionReset?.call();
     notifyListeners();
   }
 
-  void updateProfile({
+  bool updateProfile({
     required String name,
     required String phone,
     required String email,
   }) {
-    _authRepository.updateProfile(name: name, phone: phone, email: email);
-    notifyListeners();
+    final ok = _authRepository.updateProfile(
+      name: name,
+      phone: phone,
+      email: email,
+    );
+    if (ok) notifyListeners();
+    return ok;
   }
 
-  void addAddress({
+  bool addAddress({
     required String label,
     required String recipientName,
     required String phone,
@@ -56,7 +66,7 @@ class ProfileViewModel extends ChangeNotifier {
     required String pincode,
     bool makeDefault = true,
   }) {
-    _authRepository.addAddress(
+    final ok = _authRepository.addAddress(
       label: label,
       recipientName: recipientName,
       phone: phone,
@@ -65,14 +75,20 @@ class ProfileViewModel extends ChangeNotifier {
       pincode: pincode,
       makeDefault: makeDefault,
     );
-    onLocationChanged?.call(_authRepository.defaultAddress.shortLocation);
-    notifyListeners();
+    if (ok) {
+      onLocationChanged?.call(_authRepository.defaultAddress.shortLocation);
+      notifyListeners();
+    }
+    return ok;
   }
 
-  void selectDefaultAddress(String addressId) {
-    _authRepository.selectDefaultAddress(addressId);
-    onLocationChanged?.call(_authRepository.defaultAddress.shortLocation);
-    notifyListeners();
+  bool selectDefaultAddress(String addressId) {
+    final ok = _authRepository.selectDefaultAddress(addressId);
+    if (ok) {
+      onLocationChanged?.call(_authRepository.defaultAddress.shortLocation);
+      notifyListeners();
+    }
+    return ok;
   }
 
   void deleteAddress(String addressId) {

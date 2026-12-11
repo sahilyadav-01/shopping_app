@@ -2,11 +2,16 @@ import '../../domain/models/user_profile.dart';
 
 /// Repository managing authentication state, user profile, and saved addresses.
 class AuthRepository {
+  static const String demoOtp = '1234';
+
   bool _isLoggedIn = false;
   bool _hasSkippedLogin = false;
   int _addressSequence = 3;
 
-  UserProfile _user = const UserProfile(
+  UserProfile _user = _defaultUser;
+  List<SavedAddress> _addresses = List<SavedAddress>.from(_defaultAddresses);
+
+  static const UserProfile _defaultUser = UserProfile(
     name: 'Sahil Yadav',
     phone: '+91 98765 43210',
     email: 'sahil@shopswift.in',
@@ -14,8 +19,8 @@ class AuthRepository {
     superCoins: 250,
   );
 
-  final List<SavedAddress> _addresses = <SavedAddress>[
-    const SavedAddress(
+  static const List<SavedAddress> _defaultAddresses = <SavedAddress>[
+    SavedAddress(
       id: 'addr_1',
       label: 'Home',
       recipientName: 'Sahil Yadav',
@@ -25,7 +30,7 @@ class AuthRepository {
       pincode: '560001',
       isDefault: true,
     ),
-    const SavedAddress(
+    SavedAddress(
       id: 'addr_2',
       label: 'Work',
       recipientName: 'Sahil Yadav',
@@ -48,6 +53,20 @@ class AuthRepository {
         orElse: () => _addresses.first,
       );
 
+  static bool isValidEmail(String email) {
+    final trimmed = email.trim();
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmed);
+  }
+
+  static bool isValidPhone(String phone) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    return digits.length == 10 || (digits.length == 12 && digits.startsWith('91'));
+  }
+
+  static bool isValidPincode(String pincode) {
+    return RegExp(r'^\d{6}$').hasMatch(pincode.trim());
+  }
+
   void login({String? name, String? phone, String? email}) {
     _isLoggedIn = true;
     _hasSkippedLogin = false;
@@ -62,24 +81,31 @@ class AuthRepository {
     _hasSkippedLogin = true;
   }
 
+  /// Logs out and resets session-scoped profile and addresses.
   void logout() {
     _isLoggedIn = false;
     _hasSkippedLogin = false;
+    _user = _defaultUser;
+    _addresses = List<SavedAddress>.from(_defaultAddresses);
   }
 
-  void updateProfile({
+  bool updateProfile({
     required String name,
     required String phone,
     required String email,
   }) {
+    if (name.trim().isEmpty || !isValidPhone(phone) || !isValidEmail(email)) {
+      return false;
+    }
     _user = _user.copyWith(
       name: name.trim(),
       phone: phone.trim(),
       email: email.trim(),
     );
+    return true;
   }
 
-  void addAddress({
+  bool addAddress({
     required String label,
     required String recipientName,
     required String phone,
@@ -88,6 +114,13 @@ class AuthRepository {
     required String pincode,
     bool makeDefault = true,
   }) {
+    if (recipientName.trim().isEmpty ||
+        !isValidPhone(phone) ||
+        street.trim().isEmpty ||
+        city.trim().isEmpty ||
+        !isValidPincode(pincode)) {
+      return false;
+    }
     if (makeDefault) {
       for (var i = 0; i < _addresses.length; i++) {
         _addresses[i] = _addresses[i].copyWith(isDefault: false);
@@ -96,7 +129,7 @@ class AuthRepository {
     _addresses.add(
       SavedAddress(
         id: 'addr_${_addressSequence++}',
-        label: label.trim(),
+        label: label.trim().isEmpty ? 'Home' : label.trim(),
         recipientName: recipientName.trim(),
         phone: phone.trim(),
         street: street.trim(),
@@ -105,14 +138,18 @@ class AuthRepository {
         isDefault: makeDefault || _addresses.isEmpty,
       ),
     );
+    return true;
   }
 
-  void selectDefaultAddress(String addressId) {
+  bool selectDefaultAddress(String addressId) {
+    final exists = _addresses.any((a) => a.id == addressId);
+    if (!exists) return false;
     for (var i = 0; i < _addresses.length; i++) {
       _addresses[i] = _addresses[i].copyWith(
         isDefault: _addresses[i].id == addressId,
       );
     }
+    return true;
   }
 
   void deleteAddress(String addressId) {

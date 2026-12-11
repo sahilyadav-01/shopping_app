@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../data/repositories/auth_repository.dart';
 import '../../profile/view_models/profile_view_model.dart';
 
 /// Flipkart-inspired login screen with Phone/Email + OTP verification and Skip.
@@ -42,11 +43,11 @@ class _LoginViewState extends State<LoginView> {
       });
       return;
     }
-    if (_useEmail && !input.contains('@')) {
+    if (_useEmail && !AuthRepository.isValidEmail(input)) {
       setState(() => _errorText = 'Please enter a valid email address');
       return;
     }
-    if (!_useEmail && input.replaceAll(RegExp(r'\D'), '').length < 10) {
+    if (!_useEmail && !AuthRepository.isValidPhone(input)) {
       setState(() => _errorText = 'Please enter a valid 10-digit mobile number');
       return;
     }
@@ -58,8 +59,10 @@ class _LoginViewState extends State<LoginView> {
 
   void _verifyAndLogin() {
     final otp = _otpController.text.trim();
-    if (otp.length < 4) {
-      setState(() => _errorText = 'Enter the 4-digit OTP (e.g. 1234)');
+    if (otp != AuthRepository.demoOtp) {
+      setState(
+        () => _errorText = 'Invalid OTP. Enter demo OTP ${AuthRepository.demoOtp}',
+      );
       return;
     }
     final identifier = _identifierController.text.trim();

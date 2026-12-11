@@ -24,6 +24,7 @@ class CartViewModel extends ChangeNotifier {
   double get totalSavings => _cartRepository.totalSavings;
   double get amountUntilFreeShipping => _cartRepository.amountUntilFreeShipping;
   double get freeShippingThreshold => CartRepository.freeShippingThreshold;
+  int get maxQuantityPerItem => CartRepository.maxQuantityPerItem;
   bool get isEmpty => _cartRepository.items.isEmpty;
 
   void addToCart(Product product, {int quantity = 1, String? variant}) {
@@ -69,6 +70,11 @@ class CartViewModel extends ChangeNotifier {
 
   void clearCart() {
     _cartRepository.clear();
+    notifyListeners();
+  }
+
+  void resetSession() {
+    _cartRepository.resetSession();
     notifyListeners();
   }
 

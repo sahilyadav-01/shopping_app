@@ -87,6 +87,16 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void resetSession() {
+    _favoriteIds.clear();
+    _selectedCategory = 'All';
+    _searchQuery = '';
+    _sortOption = ProductSortOption.relevance;
+    _deliveryLocation = 'Bengaluru 560001';
+    _applyFilters();
+    notifyListeners();
+  }
+
   void _applyFilters() {
     _products = _productRepository.filterProducts(
       category: _selectedCategory,

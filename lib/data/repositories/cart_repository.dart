@@ -6,15 +6,18 @@ import '../../domain/models/product.dart';
 class CartRepository {
   static const double freeShippingThreshold = 150.0;
   static const double standardShippingFee = 9.99;
+  static const int maxQuantityPerItem = 10;
 
   final List<CartItem> _items = <CartItem>[];
   final List<Order> _orders = <Order>[];
+  final Set<String> _usedCoupons = <String>{};
   int _orderSequence = 1001;
   String? _appliedCoupon;
 
   List<CartItem> get items => List<CartItem>.unmodifiable(_items);
   List<Order> get orders => List<Order>.unmodifiable(_orders);
   String? get appliedCoupon => _appliedCoupon;
+  Set<String> get usedCoupons => Set<String>.unmodifiable(_usedCoupons);
 
   int get totalItemCount =>
       _items.fold<int>(0, (sum, item) => sum + item.quantity);
@@ -25,7 +28,8 @@ class CartRepository {
   double get totalMrp => _items.fold<double>(
         0.0,
         (sum, item) =>
-            sum + (item.product.originalPrice ?? item.product.price) * item.quantity,
+            sum +
+            (item.product.originalPrice ?? item.product.price) * item.quantity,
       );
 
   double get productSavings => (totalMrp - subtotal).clamp(0.0, double.infinity);
@@ -61,7 +65,7 @@ class CartRepository {
     return remaining > 0 ? remaining : 0.0;
   }
 
-  /// Applies a supported promo code (`SAVE10` or `WELCOME20`).
+  /// Applies a supported promo code (`SAVE10` or single-use `WELCOME20`).
   /// Returns `null` on success, or an error message if invalid/ineligible.
   String? applyCouponWithReason(String code) {
     final normalized = code.trim().toUpperCase();
@@ -70,6 +74,9 @@ class CartRepository {
       return null;
     }
     if (normalized == 'WELCOME20') {
+      if (_usedCoupons.contains('WELCOME20') || _orders.isNotEmpty) {
+        return 'WELCOME20 is valid on your first order only';
+      }
       if (subtotal < 100.0) {
         return 'WELCOME20 requires a minimum subtotal of \$100';
       }
@@ -95,14 +102,13 @@ class CartRepository {
     final existingIndex = _items.indexWhere((item) => item.key == key);
     if (existingIndex >= 0) {
       final existing = _items[existingIndex];
-      _items[existingIndex] = existing.copyWith(
-        quantity: existing.quantity + quantity,
-      );
+      final nextQty = (existing.quantity + quantity).clamp(1, maxQuantityPerItem);
+      _items[existingIndex] = existing.copyWith(quantity: nextQty);
     } else {
       _items.add(
         CartItem(
           product: product,
-          quantity: quantity,
+          quantity: quantity.clamp(1, maxQuantityPerItem),
           selectedVariant: resolvedVariant,
         ),
       );
@@ -115,17 +121,39 @@ class CartRepository {
     if (quantity <= 0) {
       _items.removeAt(index);
     } else {
-      _items[index] = _items[index].copyWith(quantity: quantity);
+      _items[index] = _items[index].copyWith(
+        quantity: quantity.clamp(1, maxQuantityPerItem),
+      );
     }
+    _revalidateCoupon();
   }
 
   void removeItem(String itemKey) {
     _items.removeWhere((item) => item.key == itemKey);
+    _revalidateCoupon();
   }
 
   void clear() {
     _items.clear();
     _appliedCoupon = null;
+  }
+
+  /// Clears user-scoped cart, coupon usage, and orders on logout.
+  void resetSession() {
+    _items.clear();
+    _orders.clear();
+    _usedCoupons.clear();
+    _appliedCoupon = null;
+  }
+
+  void _revalidateCoupon() {
+    if (_items.isEmpty) {
+      _appliedCoupon = null;
+      return;
+    }
+    if (_appliedCoupon == 'WELCOME20' && subtotal < 100.0) {
+      _appliedCoupon = null;
+    }
   }
 
   Order? placeOrder({
@@ -145,6 +173,9 @@ class CartRepository {
       deliveryAddress: deliveryAddress,
       paymentMethod: paymentMethod,
     );
+    if (_appliedCoupon == 'WELCOME20') {
+      _usedCoupons.add('WELCOME20');
+    }
     _orders.insert(0, order);
     _items.clear();
     _appliedCoupon = null;

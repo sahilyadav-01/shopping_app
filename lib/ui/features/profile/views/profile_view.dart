@@ -22,6 +22,17 @@ class ProfileView extends StatelessWidget {
   final VoidCallback onOpenWishlist;
 
   Future<void> _showAddAddressSheet(BuildContext context) async {
+    if (!profileViewModel.isLoggedIn) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Please sign in to add delivery addresses'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
     final labelController = TextEditingController(text: 'Home');
     final nameController =
         TextEditingController(text: profileViewModel.user.name);
@@ -121,12 +132,7 @@ class ProfileView extends StatelessWidget {
                   child: FilledButton(
                     key: const Key('save_address_btn'),
                     onPressed: () {
-                      if (streetController.text.trim().isEmpty ||
-                          cityController.text.trim().isEmpty ||
-                          pincodeController.text.trim().isEmpty) {
-                        return;
-                      }
-                      profileViewModel.addAddress(
+                      final ok = profileViewModel.addAddress(
                         label: labelController.text.trim().isEmpty
                             ? 'Home'
                             : labelController.text,
@@ -136,6 +142,19 @@ class ProfileView extends StatelessWidget {
                         city: cityController.text,
                         pincode: pincodeController.text,
                       );
+                      if (!ok) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Enter valid name, 10-digit phone, street, city, and 6-digit pincode',
+                              ),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        return;
+                      }
                       Navigator.of(sheetContext).pop();
                     },
                     child: const Text('Save & Set as Default'),
@@ -217,12 +236,24 @@ class ProfileView extends StatelessWidget {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () {
-                    if (nameController.text.trim().isEmpty) return;
-                    profileViewModel.updateProfile(
+                    final ok = profileViewModel.updateProfile(
                       name: nameController.text,
                       phone: phoneController.text,
                       email: emailController.text,
                     );
+                    if (!ok) {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Enter valid name, 10-digit phone, and email address',
+                            ),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      return;
+                    }
                     Navigator.of(sheetContext).pop();
                   },
                   child: const Text('Save Profile'),

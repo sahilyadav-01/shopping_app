@@ -40,6 +40,10 @@ class _ShoppingAppState extends State<ShoppingApp> {
     _profileViewModel = ProfileViewModel(
       authRepository: authRepository,
       onLocationChanged: _homeViewModel.updateDeliveryLocation,
+      onSessionReset: () {
+        _cartViewModel.resetSession();
+        _homeViewModel.resetSession();
+      },
     );
   }
 

@@ -46,6 +46,35 @@ class _CartViewState extends State<CartView> {
   }
 
   Future<void> _openCheckoutSheet() async {
+    if (widget.profileViewModel != null &&
+        !widget.profileViewModel!.isLoggedIn) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Sign in required'),
+            content: const Text(
+              'Please sign in to proceed to checkout and place your order.',
+            ),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  widget.profileViewModel!.logout();
+                },
+                child: const Text('Sign In'),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
     String selectedPayment = 'UPI / Instant Pay';
     final savedAddresses = widget.profileViewModel?.addresses
             .map((a) => a.fullAddress)
@@ -541,7 +570,7 @@ class _CartItemTile extends StatelessWidget {
                   ),
                   IconButton(
                     key: Key('inc_${item.product.id}'),
-                    onPressed: onIncrement,
+                    onPressed: item.quantity < 10 ? onIncrement : null,
                     icon: const Icon(Icons.add_circle_outline_rounded),
                   ),
                 ],
