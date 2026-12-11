@@ -22,23 +22,30 @@ class CartRepository {
   int get totalItemCount =>
       _items.fold<int>(0, (sum, item) => sum + item.quantity);
 
-  double get subtotal =>
-      _items.fold<double>(0.0, (sum, item) => sum + item.totalPrice);
+  static double _roundCents(double value) => (value * 100).round() / 100.0;
 
-  double get totalMrp => _items.fold<double>(
-        0.0,
-        (sum, item) =>
-            sum +
-            (item.product.originalPrice ?? item.product.price) * item.quantity,
+  double get subtotal => _roundCents(
+        _items.fold<double>(0.0, (sum, item) => sum + item.totalPrice),
       );
 
-  double get productSavings => (totalMrp - subtotal).clamp(0.0, double.infinity);
+  double get totalMrp => _roundCents(
+        _items.fold<double>(
+          0.0,
+          (sum, item) =>
+              sum +
+              (item.product.originalPrice ?? item.product.price) *
+                  item.quantity,
+        ),
+      );
+
+  double get productSavings =>
+      _roundCents((totalMrp - subtotal).clamp(0.0, double.infinity));
 
   double get couponDiscount {
     if (_items.isEmpty || _appliedCoupon == null) return 0.0;
     switch (_appliedCoupon) {
       case 'SAVE10':
-        return subtotal * 0.10;
+        return _roundCents(subtotal * 0.10);
       case 'WELCOME20':
         return subtotal >= 100.0 ? 20.0 : 0.0;
       default:
@@ -47,7 +54,7 @@ class CartRepository {
   }
 
   double get discountedSubtotal =>
-      (subtotal - couponDiscount).clamp(0.0, double.infinity);
+      _roundCents((subtotal - couponDiscount).clamp(0.0, double.infinity));
 
   double get shippingFee {
     if (_items.isEmpty || subtotal >= freeShippingThreshold) {
@@ -56,9 +63,9 @@ class CartRepository {
     return standardShippingFee;
   }
 
-  double get total => discountedSubtotal + shippingFee;
+  double get total => _roundCents(discountedSubtotal + shippingFee);
 
-  double get totalSavings => productSavings + couponDiscount;
+  double get totalSavings => _roundCents(productSavings + couponDiscount);
 
   double get amountUntilFreeShipping {
     final remaining = freeShippingThreshold - subtotal;
@@ -138,12 +145,13 @@ class CartRepository {
     _appliedCoupon = null;
   }
 
-  /// Clears user-scoped cart, coupon usage, and orders on logout.
+  /// Clears user-scoped cart, coupon usage, order sequence, and orders on logout.
   void resetSession() {
     _items.clear();
     _orders.clear();
     _usedCoupons.clear();
     _appliedCoupon = null;
+    _orderSequence = 1001;
   }
 
   void _revalidateCoupon() {

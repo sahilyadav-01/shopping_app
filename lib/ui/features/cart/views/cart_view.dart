@@ -320,9 +320,18 @@ class _CartViewState extends State<CartView> {
                           maxQuantity: widget.cartViewModel.maxQuantityPerItem,
                           onIncrement: () =>
                               widget.cartViewModel.incrementQuantity(item),
-                          onDecrement: () =>
-                              widget.cartViewModel.decrementQuantity(item),
-                          onRemove: () => widget.cartViewModel.removeItem(item),
+                          onDecrement: () {
+                            widget.cartViewModel.decrementQuantity(item);
+                            if (widget.cartViewModel.appliedCoupon == null) {
+                              _couponController.clear();
+                            }
+                          },
+                          onRemove: () {
+                            widget.cartViewModel.removeItem(item);
+                            if (widget.cartViewModel.appliedCoupon == null) {
+                              _couponController.clear();
+                            }
+                          },
                         ),
                       ),
                     ),

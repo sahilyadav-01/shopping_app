@@ -193,20 +193,23 @@ class ProfileView extends StatelessWidget {
     final emailController =
         TextEditingController(text: profileViewModel.user.email);
 
+    String? errorText;
     try {
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
         builder: (sheetContext) {
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              4,
-              20,
-              MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-            ),
-            child: Column(
+          return StatefulBuilder(
+            builder: (sheetContext, setSheetState) {
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  4,
+                  20,
+                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+                ),
+                child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -251,16 +254,10 @@ class ProfileView extends StatelessWidget {
                       email: emailController.text,
                     );
                     if (!ok) {
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Enter valid name, 10-digit phone, and email address',
-                            ),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
+                      setSheetState(() {
+                        errorText =
+                            'Enter valid name, 10-digit phone, and email address';
+                      });
                       return;
                     }
                     Navigator.of(sheetContext).pop();
@@ -268,9 +265,21 @@ class ProfileView extends StatelessWidget {
                   child: const Text('Save Profile'),
                 ),
               ),
+              if (errorText != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  errorText!,
+                  style: TextStyle(
+                    color: Theme.of(sheetContext).colorScheme.error,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ],
           ),
         );
+            },
+          );
       },
     );
     } finally {
