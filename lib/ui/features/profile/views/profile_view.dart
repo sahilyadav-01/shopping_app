@@ -42,21 +42,24 @@ class ProfileView extends StatelessWidget {
     final cityController = TextEditingController();
     final pincodeController = TextEditingController();
 
+    String? errorText;
     try {
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
         builder: (sheetContext) {
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              4,
-              20,
-              MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
+          return StatefulBuilder(
+            builder: (sheetContext, setSheetState) {
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  4,
+                  20,
+                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -143,16 +146,10 @@ class ProfileView extends StatelessWidget {
                         pincode: pincodeController.text,
                       );
                       if (!ok) {
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Enter valid name, 10-digit phone, street, city, and 6-digit pincode',
-                              ),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
+                        setSheetState(() {
+                          errorText =
+                              'Enter valid name, 10-digit phone, street, city, and 6-digit pincode';
+                        });
                         return;
                       }
                       Navigator.of(sheetContext).pop();
@@ -160,10 +157,22 @@ class ProfileView extends StatelessWidget {
                     child: const Text('Save & Set as Default'),
                   ),
                 ),
+                if (errorText != null) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(
+                    errorText!,
+                    style: TextStyle(
+                      color: Theme.of(sheetContext).colorScheme.error,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
         );
+            },
+          );
       },
     );
     } finally {
@@ -419,36 +428,38 @@ class ProfileView extends StatelessWidget {
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFEF3C7),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  const Icon(
-                                    Icons.monetization_on_rounded,
-                                    size: 14,
-                                    color: Color(0xFFD97706),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '${user.superCoins} SuperCoins',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFFB45309),
+                            if (isLoggedIn) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFEF3C7),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    const Icon(
+                                      Icons.monetization_on_rounded,
+                                      size: 14,
+                                      color: Color(0xFFD97706),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '${user.superCoins} SuperCoins',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFFB45309),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),

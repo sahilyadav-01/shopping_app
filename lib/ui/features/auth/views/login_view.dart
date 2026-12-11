@@ -225,10 +225,34 @@ class _LoginViewState extends State<LoginView> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        'By continuing, you agree to ShopSwift\'s Terms of Use and Privacy Policy.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      InkWell(
+                        onTap: () {
+                          showDialog<void>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Terms & Privacy Policy'),
+                              content: const Text(
+                                'ShopSwift is a demo marketplace app by Sahil Yadav. '
+                                'All product listings, promo codes, OTP login, and '
+                                'checkout flows run locally in-memory with no external '
+                                'data collection or real payments.',
+                              ),
+                              actions: <Widget>[
+                                FilledButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  child: const Text('Close'),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'By continuing, you agree to ShopSwift\'s Terms of Use and Privacy Policy.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 18),

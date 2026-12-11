@@ -411,10 +411,20 @@ class _CartViewState extends State<CartView> {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       _SummaryRow(
-                        label: 'Price (${widget.cartViewModel.totalItemCount} items)',
+                        label:
+                            'Price (${widget.cartViewModel.totalItemCount} ${widget.cartViewModel.totalItemCount == 1 ? 'item' : 'items'})',
                         value:
                             '\$${widget.cartViewModel.totalMrp.toStringAsFixed(2)}',
                       ),
+                      if (widget.cartViewModel.productSavings > 0) ...<Widget>[
+                        const SizedBox(height: 6),
+                        _SummaryRow(
+                          label: 'Discount on MRP',
+                          value:
+                              '-\$${widget.cartViewModel.productSavings.toStringAsFixed(2)}',
+                          valueColor: const Color(0xFF16A34A),
+                        ),
+                      ],
                       if (widget.cartViewModel.couponDiscount > 0) ...<Widget>[
                         const SizedBox(height: 6),
                         _SummaryRow(

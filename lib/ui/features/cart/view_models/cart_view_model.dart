@@ -18,6 +18,7 @@ class CartViewModel extends ChangeNotifier {
   int get totalItemCount => _cartRepository.totalItemCount;
   double get subtotal => _cartRepository.subtotal;
   double get totalMrp => _cartRepository.totalMrp;
+  double get productSavings => _cartRepository.productSavings;
   double get couponDiscount => _cartRepository.couponDiscount;
   double get shippingFee => _cartRepository.shippingFee;
   double get total => _cartRepository.total;
