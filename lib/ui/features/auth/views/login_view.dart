@@ -158,13 +158,14 @@ class _LoginViewState extends State<LoginView> {
               ),
             ),
 
-            // White rounded sheet body
+            // Theme-aware rounded sheet body
             Expanded(
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                decoration: BoxDecoration(
+                  color: theme.scaffoldBackgroundColor,
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),

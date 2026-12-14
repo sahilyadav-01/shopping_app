@@ -4,7 +4,8 @@ A Flipkart / Amazon-inspired Material 3 Flutter shopping application for **Andro
 
 ## Features
 - **Flipkart-Style Login & Guest Access**:
-  - Sign in with **Phone Number** (`+91`) or **Email ID** using 4-digit **OTP verification** (demo OTP: any 4+ digits, e.g. `1234`), or tap **Skip** to browse as a guest
+  - Sign in with **Phone Number** (`+91`, 10 digits) or **Email ID** using 4-digit **OTP verification** (demo OTP: `1234`), or tap **Skip** to browse as a guest
+  - Automatic Light & Dark Mode support (`ThemeMode.system`)
 - **Marketplace Home**:
   - `ShopSwift PLUS` header with an interactive **"Deliver to ..."** location picker synced with your saved addresses
   - Real-time search across products, brands, and categories
@@ -18,10 +19,10 @@ A Flipkart / Amazon-inspired Material 3 Flutter shopping application for **Andro
   - Sticky dual-CTA bottom bar (**Add to Cart** and **Buy Now**)
 - **Shopping Cart & Checkout**:
   - Free Express Delivery progress bar (\$150 threshold)
-  - Quantity +/- controls and swipe-to-dismiss removal
-  - Promo coupon support (`SAVE10` for 10% off, `WELCOME20` for \$20 off on orders \$100+)
-  - Itemized Price Details with total savings summary
-  - Checkout bottom sheet with saved delivery address selection and payment method (`UPI / Instant Pay`, `Credit / Debit Card`, `Cash on Delivery`)
+  - Quantity +/- controls (capped at 10 per item) and swipe-to-dismiss removal
+  - Promo coupon support (`SAVE10` for 10% off, single-use `WELCOME20` for \$20 off on orders \$100+)
+  - Itemized Price Details (Price, Discount on MRP, Coupon Discount, Delivery Charges, Total Amount & Savings)
+  - Login-gated checkout bottom sheet with saved delivery address selection and payment method (`UPI / Instant Pay`, `Credit / Debit Card`, `Cash on Delivery`)
 - **Account, Profile & Saved Locations**:
   - User profile card with `PLUS` badge, **SuperCoins** balance, and **Edit Profile**
   - 2x2 quick action grid (`Orders`, `Wishlist`, `Coupons`, `Help Center`)
@@ -29,7 +30,7 @@ A Flipkart / Amazon-inspired Material 3 Flutter shopping application for **Andro
   - Notification preferences, Terms & Policy dialog, and Log Out / Sign In
 - **Favorites & Orders**:
   - Wishlist management with quick add-to-cart and **Buy Now**
-  - Order history showing order ID, status, delivery address, and payment method
+  - Expandable order history showing line items, variants, coupon discounts, delivery address, and payment method
 
 ## Project Structure
 

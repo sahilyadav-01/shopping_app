@@ -823,7 +823,8 @@ class _ProductCard extends StatelessWidget {
                       child: IconButton(
                         key: Key('fav_btn_${product.id}'),
                         style: IconButton.styleFrom(
-                          backgroundColor: Colors.white.withAlpha(220),
+                          backgroundColor:
+                              theme.colorScheme.surface.withAlpha(220),
                           minimumSize: const Size(32, 32),
                           padding: EdgeInsets.zero,
                         ),
