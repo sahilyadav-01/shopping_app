@@ -65,10 +65,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Coupon Discount'), findsOneWidget);
 
-    // Open Checkout bottom sheet and place order.
+    // Open Checkout bottom sheet, enter UPI ID, and place order.
     await tester.tap(find.byKey(const Key('checkout_btn')));
     await tester.pumpAndSettle();
 
+    await tester.enterText(find.byKey(const Key('upi_id_field')), 'sahil@upi');
     await tester.tap(find.byKey(const Key('place_order_btn')));
     await tester.pumpAndSettle();
 

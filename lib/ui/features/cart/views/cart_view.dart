@@ -75,7 +75,6 @@ class _CartViewState extends State<CartView> {
       return;
     }
 
-    String selectedPayment = 'UPI / Instant Pay';
     final savedAddresses = widget.profileViewModel?.addresses
             .map((a) => a.fullAddress)
             .toList() ??
@@ -83,113 +82,26 @@ class _CartViewState extends State<CartView> {
           'Home • Bengaluru, 560001',
           'Office • Outer Ring Rd, Bengaluru',
         ];
-    String selectedAddress =
+    final initialAddress =
         widget.profileViewModel?.defaultAddress.fullAddress ??
             savedAddresses.first;
-    const paymentOptions = <String>[
-      'UPI / Instant Pay',
-      'Credit / Debit Card',
-      'Cash on Delivery',
-    ];
 
-    final confirmed = await showModalBottomSheet<bool>(
+    final result = await showModalBottomSheet<_CheckoutSelection>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (sheetContext, setSheetState) {
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  4,
-                  20,
-                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const Text(
-                      'Checkout',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Delivery Address',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 6),
-                    ...savedAddresses.map((addr) {
-                      final selected = addr == selectedAddress;
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        leading: Icon(
-                          selected
-                              ? Icons.radio_button_checked_rounded
-                              : Icons.radio_button_off_rounded,
-                          color: selected
-                              ? Theme.of(context).colorScheme.primary
-                              : null,
-                        ),
-                        title: Text(addr),
-                        onTap: () => setSheetState(() => selectedAddress = addr),
-                      );
-                    }),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Payment Method',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 6),
-                    ...paymentOptions.map((method) {
-                      final selected = method == selectedPayment;
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        leading: Icon(
-                          selected
-                              ? Icons.radio_button_checked_rounded
-                              : Icons.radio_button_off_rounded,
-                          color: selected
-                              ? Theme.of(context).colorScheme.primary
-                              : null,
-                        ),
-                        title: Text(method),
-                        onTap: () =>
-                            setSheetState(() => selectedPayment = method),
-                      );
-                    }),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        key: const Key('place_order_btn'),
-                        onPressed: () => Navigator.of(sheetContext).pop(true),
-                        child: Text(
-                          'Place Order • \$${widget.cartViewModel.total.toStringAsFixed(2)}',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+      builder: (sheetContext) => _CheckoutSheet(
+        savedAddresses: savedAddresses,
+        initialAddress: initialAddress,
+        totalAmount: widget.cartViewModel.total,
+      ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (result == null || !mounted) return;
 
     final order = widget.cartViewModel.checkout(
-      deliveryAddress: selectedAddress,
-      paymentMethod: selectedPayment,
+      deliveryAddress: result.address,
+      paymentMethod: result.paymentMethod,
     );
     if (order == null) return;
     _couponController.clear();
@@ -639,6 +551,191 @@ class _SummaryRow extends StatelessWidget {
           style: baseStyle?.copyWith(color: valueColor),
         ),
       ],
+    );
+  }
+}
+
+class _CheckoutSelection {
+  const _CheckoutSelection({
+    required this.address,
+    required this.paymentMethod,
+  });
+
+  final String address;
+  final String paymentMethod;
+}
+
+class _CheckoutSheet extends StatefulWidget {
+  const _CheckoutSheet({
+    required this.savedAddresses,
+    required this.initialAddress,
+    required this.totalAmount,
+  });
+
+  final List<String> savedAddresses;
+  final String initialAddress;
+  final double totalAmount;
+
+  @override
+  State<_CheckoutSheet> createState() => _CheckoutSheetState();
+}
+
+class _CheckoutSheetState extends State<_CheckoutSheet> {
+  static const List<String> _paymentOptions = <String>[
+    'UPI / Instant Pay',
+    'Credit / Debit Card',
+    'Cash on Delivery',
+  ];
+
+  late String _selectedAddress;
+  String _selectedPayment = _paymentOptions.first;
+  final TextEditingController _upiController = TextEditingController();
+  final TextEditingController _cardController = TextEditingController();
+  String? _paymentError;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedAddress = widget.initialAddress;
+  }
+
+  @override
+  void dispose() {
+    _upiController.dispose();
+    _cardController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_selectedPayment == 'UPI / Instant Pay') {
+      final upi = _upiController.text.trim();
+      if (!RegExp(r'^[\w.\-]+@[\w.\-]+$').hasMatch(upi)) {
+        setState(
+          () => _paymentError = 'Enter a valid UPI ID (e.g. sahil@upi)',
+        );
+        return;
+      }
+    } else if (_selectedPayment == 'Credit / Debit Card') {
+      final digits = _cardController.text.replaceAll(RegExp(r'\D'), '');
+      if (digits.length < 12 || digits.length > 19) {
+        setState(
+          () => _paymentError = 'Enter a valid 12–19 digit card number',
+        );
+        return;
+      }
+    }
+    Navigator.of(context).pop(
+      _CheckoutSelection(
+        address: _selectedAddress,
+        paymentMethod: _selectedPayment,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          4,
+          20,
+          MediaQuery.of(context).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'Checkout',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Delivery Address',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            ...widget.savedAddresses.map((addr) {
+              final selected = addr == _selectedAddress;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                leading: Icon(
+                  selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
+                  color: selected ? theme.colorScheme.primary : null,
+                ),
+                title: Text(addr),
+                onTap: () => setState(() => _selectedAddress = addr),
+              );
+            }),
+            const SizedBox(height: 10),
+            const Text(
+              'Payment Method',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            ..._paymentOptions.map((method) {
+              final selected = method == _selectedPayment;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                leading: Icon(
+                  selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
+                  color: selected ? theme.colorScheme.primary : null,
+                ),
+                title: Text(method),
+                onTap: () => setState(() {
+                  _selectedPayment = method;
+                  _paymentError = null;
+                }),
+              );
+            }),
+            if (_selectedPayment == 'UPI / Instant Pay') ...<Widget>[
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('upi_id_field'),
+                controller: _upiController,
+                decoration: InputDecoration(
+                  labelText: 'UPI ID (e.g. name@upi)',
+                  isDense: true,
+                  errorText: _paymentError,
+                ),
+              ),
+            ] else if (_selectedPayment == 'Credit / Debit Card') ...<Widget>[
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('card_number_field'),
+                controller: _cardController,
+                keyboardType: TextInputType.number,
+                maxLength: 19,
+                decoration: InputDecoration(
+                  labelText: 'Card Number (16 digits)',
+                  isDense: true,
+                  counterText: '',
+                  errorText: _paymentError,
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: const Key('place_order_btn'),
+                onPressed: _submit,
+                child: Text(
+                  'Place Order • \$${widget.totalAmount.toStringAsFixed(2)}',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
