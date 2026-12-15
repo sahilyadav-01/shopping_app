@@ -591,6 +591,8 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
   String _selectedPayment = _paymentOptions.first;
   final TextEditingController _upiController = TextEditingController();
   final TextEditingController _cardController = TextEditingController();
+  final TextEditingController _expiryController = TextEditingController();
+  final TextEditingController _cvvController = TextEditingController();
   String? _paymentError;
 
   @override
@@ -603,7 +605,35 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
   void dispose() {
     _upiController.dispose();
     _cardController.dispose();
+    _expiryController.dispose();
+    _cvvController.dispose();
     super.dispose();
+  }
+
+  static bool _isValidLuhn(String digits) {
+    if (digits.length < 13 || digits.length > 19) return false;
+    var sum = 0;
+    var alternate = false;
+    for (var i = digits.length - 1; i >= 0; i--) {
+      var n = int.parse(digits[i]);
+      if (alternate) {
+        n *= 2;
+        if (n > 9) n -= 9;
+      }
+      sum += n;
+      alternate = !alternate;
+    }
+    return sum % 10 == 0;
+  }
+
+  static bool _isValidExpiry(String input) {
+    final match = RegExp(r'^(\d{2})/(\d{2})$').firstMatch(input.trim());
+    if (match == null) return false;
+    final month = int.parse(match.group(1)!);
+    final year = 2000 + int.parse(match.group(2)!);
+    if (month < 1 || month > 12) return false;
+    final now = DateTime.now();
+    return year > now.year || (year == now.year && month >= now.month);
   }
 
   void _submit() {
@@ -617,9 +647,22 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
       }
     } else if (_selectedPayment == 'Credit / Debit Card') {
       final digits = _cardController.text.replaceAll(RegExp(r'\D'), '');
-      if (digits.length < 12 || digits.length > 19) {
+      if (!_isValidLuhn(digits)) {
         setState(
-          () => _paymentError = 'Enter a valid 12–19 digit card number',
+          () => _paymentError = 'Enter a valid card number',
+        );
+        return;
+      }
+      if (!_isValidExpiry(_expiryController.text)) {
+        setState(
+          () => _paymentError = 'Enter a valid future expiry (MM/YY)',
+        );
+        return;
+      }
+      final cvv = _cvvController.text.trim();
+      if (!RegExp(r'^\d{3,4}$').hasMatch(cvv)) {
+        setState(
+          () => _paymentError = 'Enter a valid 3 or 4 digit CVV',
         );
         return;
       }
@@ -715,11 +758,44 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
                 keyboardType: TextInputType.number,
                 maxLength: 19,
                 decoration: InputDecoration(
-                  labelText: 'Card Number (16 digits)',
+                  labelText: 'Card Number',
                   isDense: true,
                   counterText: '',
                   errorText: _paymentError,
                 ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      key: const Key('card_expiry_field'),
+                      controller: _expiryController,
+                      keyboardType: TextInputType.datetime,
+                      maxLength: 5,
+                      decoration: const InputDecoration(
+                        labelText: 'Expiry (MM/YY)',
+                        isDense: true,
+                        counterText: '',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      key: const Key('card_cvv_field'),
+                      controller: _cvvController,
+                      keyboardType: TextInputType.number,
+                      obscureText: true,
+                      maxLength: 4,
+                      decoration: const InputDecoration(
+                        labelText: 'CVV',
+                        isDense: true,
+                        counterText: '',
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
             const SizedBox(height: 14),

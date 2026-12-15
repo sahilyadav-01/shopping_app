@@ -33,260 +33,21 @@ class ProfileView extends StatelessWidget {
         );
       return;
     }
-    final labelController = TextEditingController(text: 'Home');
-    final nameController =
-        TextEditingController(text: profileViewModel.user.name);
-    final phoneController =
-        TextEditingController(text: profileViewModel.user.phone);
-    final streetController = TextEditingController();
-    final cityController = TextEditingController();
-    final pincodeController = TextEditingController();
-
-    String? errorText;
-    try {
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (sheetContext) {
-          return StatefulBuilder(
-            builder: (sheetContext, setSheetState) {
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  4,
-                  20,
-                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Text(
-                  'Add Delivery Address',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  key: const Key('addr_label_field'),
-                  controller: labelController,
-                  decoration: const InputDecoration(
-                    labelText: 'Label (Home, Work, Other)',
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Recipient Name',
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: phoneController,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone Number',
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  key: const Key('addr_street_field'),
-                  controller: streetController,
-                  decoration: const InputDecoration(
-                    labelText: 'House / Street / Area',
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: TextField(
-                        key: const Key('addr_city_field'),
-                        controller: cityController,
-                        decoration: const InputDecoration(
-                          labelText: 'City',
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        key: const Key('addr_pincode_field'),
-                        controller: pincodeController,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Pincode',
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const Key('save_address_btn'),
-                    onPressed: () {
-                      final ok = profileViewModel.addAddress(
-                        label: labelController.text.trim().isEmpty
-                            ? 'Home'
-                            : labelController.text,
-                        recipientName: nameController.text,
-                        phone: phoneController.text,
-                        street: streetController.text,
-                        city: cityController.text,
-                        pincode: pincodeController.text,
-                      );
-                      if (!ok) {
-                        setSheetState(() {
-                          errorText =
-                              'Enter valid name, 10-digit phone, street, city, and 6-digit pincode';
-                        });
-                        return;
-                      }
-                      Navigator.of(sheetContext).pop();
-                    },
-                    child: const Text('Save & Set as Default'),
-                  ),
-                ),
-                if (errorText != null) ...<Widget>[
-                  const SizedBox(height: 8),
-                  Text(
-                    errorText!,
-                    style: TextStyle(
-                      color: Theme.of(sheetContext).colorScheme.error,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-            },
-          );
-      },
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _AddAddressSheet(profileViewModel: profileViewModel),
     );
-    } finally {
-      labelController.dispose();
-      nameController.dispose();
-      phoneController.dispose();
-      streetController.dispose();
-      cityController.dispose();
-      pincodeController.dispose();
-    }
   }
 
   Future<void> _showEditProfileSheet(BuildContext context) async {
-    final nameController =
-        TextEditingController(text: profileViewModel.user.name);
-    final phoneController =
-        TextEditingController(text: profileViewModel.user.phone);
-    final emailController =
-        TextEditingController(text: profileViewModel.user.email);
-
-    String? errorText;
-    try {
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (sheetContext) {
-          return StatefulBuilder(
-            builder: (sheetContext, setSheetState) {
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  4,
-                  20,
-                  MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-                ),
-                child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              const Text(
-                'Edit Profile',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Full Name',
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: phoneController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone Number',
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email Address',
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    final ok = profileViewModel.updateProfile(
-                      name: nameController.text,
-                      phone: phoneController.text,
-                      email: emailController.text,
-                    );
-                    if (!ok) {
-                      setSheetState(() {
-                        errorText =
-                            'Enter valid name, 10-digit phone, and email address';
-                      });
-                      return;
-                    }
-                    Navigator.of(sheetContext).pop();
-                  },
-                  child: const Text('Save Profile'),
-                ),
-              ),
-              if (errorText != null) ...<Widget>[
-                const SizedBox(height: 8),
-                Text(
-                  errorText!,
-                  style: TextStyle(
-                    color: Theme.of(sheetContext).colorScheme.error,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        );
-            },
-          );
-      },
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _EditProfileSheet(profileViewModel: profileViewModel),
     );
-    } finally {
-      nameController.dispose();
-      phoneController.dispose();
-      emailController.dispose();
-    }
   }
 
   Future<void> _showCouponsSheet(BuildContext context) async {
@@ -686,6 +447,290 @@ class _QuickActionTile extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddAddressSheet extends StatefulWidget {
+  const _AddAddressSheet({required this.profileViewModel});
+
+  final ProfileViewModel profileViewModel;
+
+  @override
+  State<_AddAddressSheet> createState() => _AddAddressSheetState();
+}
+
+class _AddAddressSheetState extends State<_AddAddressSheet> {
+  final TextEditingController _labelController =
+      TextEditingController(text: 'Home');
+  late final TextEditingController _nameController;
+  late final TextEditingController _phoneController;
+  final TextEditingController _streetController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _pincodeController = TextEditingController();
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController =
+        TextEditingController(text: widget.profileViewModel.user.name);
+    _phoneController =
+        TextEditingController(text: widget.profileViewModel.user.phone);
+  }
+
+  @override
+  void dispose() {
+    _labelController.dispose();
+    _nameController.dispose();
+    _phoneController.dispose();
+    _streetController.dispose();
+    _cityController.dispose();
+    _pincodeController.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final ok = widget.profileViewModel.addAddress(
+      label: _labelController.text.trim().isEmpty
+          ? 'Home'
+          : _labelController.text,
+      recipientName: _nameController.text,
+      phone: _phoneController.text,
+      street: _streetController.text,
+      city: _cityController.text,
+      pincode: _pincodeController.text,
+    );
+    if (!ok) {
+      setState(() {
+        _errorText =
+            'Enter valid name, 10-digit phone, street, city, and 6-digit pincode';
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'Add Delivery Address',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('addr_label_field'),
+              controller: _labelController,
+              decoration: const InputDecoration(
+                labelText: 'Label (Home, Work, Other)',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'Recipient Name',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone Number',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('addr_street_field'),
+              controller: _streetController,
+              decoration: const InputDecoration(
+                labelText: 'House / Street / Area',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    key: const Key('addr_city_field'),
+                    controller: _cityController,
+                    decoration: const InputDecoration(
+                      labelText: 'City',
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    key: const Key('addr_pincode_field'),
+                    controller: _pincodeController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Pincode',
+                      isDense: true,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: const Key('save_address_btn'),
+                onPressed: _save,
+                child: const Text('Save & Set as Default'),
+              ),
+            ),
+            if (_errorText != null) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                _errorText!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EditProfileSheet extends StatefulWidget {
+  const _EditProfileSheet({required this.profileViewModel});
+
+  final ProfileViewModel profileViewModel;
+
+  @override
+  State<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends State<_EditProfileSheet> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _phoneController;
+  late final TextEditingController _emailController;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController =
+        TextEditingController(text: widget.profileViewModel.user.name);
+    _phoneController =
+        TextEditingController(text: widget.profileViewModel.user.phone);
+    _emailController =
+        TextEditingController(text: widget.profileViewModel.user.email);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final ok = widget.profileViewModel.updateProfile(
+      name: _nameController.text,
+      phone: _phoneController.text,
+      email: _emailController.text,
+    );
+    if (!ok) {
+      setState(() {
+        _errorText = 'Enter valid name, 10-digit phone, and email address';
+      });
+      return;
+    }
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 20,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Text(
+              'Edit Profile',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'Full Name',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone Number',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email Address',
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _save,
+                child: const Text('Save Profile'),
+              ),
+            ),
+            if (_errorText != null) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                _errorText!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
